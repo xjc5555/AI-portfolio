@@ -94,7 +94,7 @@ export function AiResumeChatDrawer() {
   const [draft, setDraft] = useState("");
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return () => {
@@ -103,8 +103,8 @@ export function AiResumeChatDrawer() {
   }, []);
 
   useEffect(() => {
-    if (!aiOpen) return;
-    bottomRef.current?.scrollIntoView({ block: "end" });
+    if (!aiOpen || !listRef.current) return;
+    listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [aiOpen, messages, streamingId]);
 
   useEffect(() => {
@@ -288,7 +288,7 @@ export function AiResumeChatDrawer() {
               </div>
             </header>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
+            <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-4">
               {messages.length === 0 ? (
                 <div className="my-auto flex flex-col items-start gap-3 py-2">
                   <div className="flex items-start gap-2.5">
@@ -359,7 +359,6 @@ export function AiResumeChatDrawer() {
                   );
                 })
               )}
-              <div ref={bottomRef} />
             </div>
 
             <div className="border-t border-line px-3 py-3">

@@ -16,17 +16,28 @@ const evaluationSteps = [
   { step: "查看结果", src: "/images/tencent-cases/anknow-detail.webp", caption: "查看本次任务的执行概况，再进入逐条明细复核。", width: 1553, height: 466 },
 ];
 
-export function CaseScreenshot({ shot }: { shot: Shot }) {
+export function CaseScreenshot({ shot, fixedFrame = false }: { shot: Shot; fixedFrame?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { src } = shot;
   return (
     <figure className="mt-3 max-w-2xl">
-      <button type="button" aria-label={`放大截图：${shot.caption}`} onClick={() => dialog.current?.showModal()}
-        className="case-preview group relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-white">
-        <Image src={src} alt={shot.caption} width={shot.width} height={shot.height} unoptimized className="mx-auto h-auto max-h-60 w-full object-contain" />
+      <button
+        type="button"
+        aria-label={`放大截图：${shot.caption}`}
+        onClick={() => dialog.current?.showModal()}
+        className={`case-preview group relative w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-white ${fixedFrame ? "flex h-48 items-center justify-center sm:h-60" : "block"}`}
+      >
+        <Image
+          src={src}
+          alt={shot.caption}
+          width={shot.width}
+          height={shot.height}
+          unoptimized
+          className={fixedFrame ? "h-full w-full object-contain" : "mx-auto h-auto max-h-60 w-full object-contain"}
+        />
         <span aria-hidden="true" className="absolute right-2 bottom-2 rounded-md bg-black/70 p-1.5 text-white"><Expand size={14} /></span>
       </button>
-      <figcaption className="mt-2 text-xs leading-5 text-muted">{shot.caption}</figcaption>
+      <figcaption className={`mt-2 text-xs leading-5 text-muted ${fixedFrame ? "min-h-10" : ""}`}>{shot.caption}</figcaption>
       <dialog ref={dialog} aria-label={shot.caption} className="fixed inset-0 m-auto max-h-[90dvh] w-max max-w-[94vw] overflow-auto rounded-xl border border-line bg-canvas text-ink backdrop:bg-black/70">
         <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-line bg-canvas px-4 py-2">
           <span className="text-sm">{shot.caption}</span>
@@ -43,7 +54,7 @@ export function CaseScreenshot({ shot }: { shot: Shot }) {
 export function EvaluationScreenshots() {
   const [active, setActive] = useState(0);
   return (
-    <div className="mt-4 border-t border-line pt-3 [&>figure]:mx-auto [&>figure>figcaption]:text-center">
+    <div className="mt-4 border-t border-line pt-3 [overflow-anchor:none] [&>figure]:mx-auto [&>figure>figcaption]:text-center">
       <div role="group" aria-label="一期测评截图" className="grid grid-cols-3 gap-1 sm:gap-2">
         {evaluationSteps.map((shot, index) => (
           <button key={shot.src} type="button" aria-pressed={active === index} onClick={() => setActive(index)}
@@ -52,7 +63,7 @@ export function EvaluationScreenshots() {
           </button>
         ))}
       </div>
-      <CaseScreenshot shot={evaluationSteps[active]} />
+      <CaseScreenshot shot={evaluationSteps[active]} fixedFrame />
     </div>
   );
 }

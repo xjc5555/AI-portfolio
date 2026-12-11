@@ -91,19 +91,16 @@ export function FadeSwap({
   children: ReactNode;
 }) {
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={swapKey}
-        aria-live="polite"
-        className={className}
-        initial={reduce ? false : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }}
-        transition={{ duration: reduce ? 0 : 0.18, ease: "easeOut" }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={swapKey}
+      aria-live="polite"
+      className={cn("[overflow-anchor:none]", className)}
+      initial={reduce ? false : { opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.16, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -189,7 +186,7 @@ export function ExperienceDeepDive({
   onToggle: () => void;
 }) {
   return (
-    <div className="mt-5">
+    <div className="mt-5 [overflow-anchor:none]">
       <button
         type="button"
         className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[11px] border border-line bg-parchment px-4 py-2.5 text-left text-[14px] font-normal leading-snug tracking-[-0.016em] text-ink transition-[border-color,transform] duration-150 hover:border-line-hover active:scale-[0.99]"

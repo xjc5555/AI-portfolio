@@ -4,7 +4,7 @@ import { experiences } from "@/data/experience";
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="band-to-parchment scroll-mt-20 pt-10 pb-12 md:pt-12 md:pb-16">
+    <section id="experience" className="band-to-parchment scroll-mt-4 pt-10 pb-12 sm:scroll-mt-20 md:pt-12 md:pb-16">
       <div className="mx-auto w-full max-w-[1080px] px-4 sm:px-6">
         <div className="max-w-3xl">
           <h2 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[40px]">

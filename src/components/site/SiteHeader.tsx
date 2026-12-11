@@ -1,10 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isNavActive, navItems } from "@/components/site/nav";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { useSiteUi } from "@/components/site/UiProvider";
@@ -17,6 +17,8 @@ const SPY_SECTIONS = [
   { id: "projects", href: "/#projects" },
 ] as const;
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export function SiteHeader() {
   const pathname = usePathname();
   const { setCommandOpen, aiOpen, setAiOpen } = useSiteUi();
@@ -24,8 +26,42 @@ export function SiteHeader() {
   const [spyHref, setSpyHref] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
-  const scrollLockUntilRef = useRef(0);
+  const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
+  const navRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const scrollLockRef = useRef<{ href: string; targetY: number; expiresAt: number } | null>(null);
   const reduce = useReducedMotion() === true;
+
+  const scrollToSection = useCallback(
+    (href: string, id: string, smooth: boolean) => {
+      const element = document.getElementById(id);
+      if (!element) return;
+
+      const topOffset = window.innerWidth >= 640 ? 88 : 16;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const targetY =
+        id === "overview"
+          ? 0
+          : Math.max(
+              0,
+              Math.min(
+                maxScroll,
+                Math.round(element.getBoundingClientRect().top + window.scrollY - topOffset),
+              ),
+            );
+
+      setHovered(null);
+      setHash(`#${id}`);
+      setSpyHref(href);
+      scrollLockRef.current = { href, targetY, expiresAt: Date.now() + 1800 };
+      window.history.replaceState(null, "", href);
+      window.scrollTo({
+        top: targetY,
+        behavior: smooth && !reduce ? "smooth" : "auto",
+      });
+    },
+    [reduce],
+  );
 
   useEffect(() => {
     const updateScrollState = () => {
@@ -33,11 +69,21 @@ export function SiteHeader() {
       setScrolled(y > 24);
 
       if (pathname !== "/") {
+        scrollLockRef.current = null;
         setSpyHref(null);
         return;
       }
 
-      if (Date.now() < scrollLockUntilRef.current) return;
+      const lock = scrollLockRef.current;
+      if (lock) {
+        if (Math.abs(y - lock.targetY) <= 4) {
+          scrollLockRef.current = null;
+          setSpyHref(lock.href);
+          return;
+        }
+        if (Date.now() < lock.expiresAt) return;
+        scrollLockRef.current = null;
+      }
 
       if (y + window.innerHeight >= document.documentElement.scrollHeight - 40) {
         setSpyHref("/#projects");
@@ -62,24 +108,92 @@ export function SiteHeader() {
       updateScrollState();
     };
 
-    const rafId = window.requestAnimationFrame(onHashSync);
+    const onUserInteract = () => {
+      scrollLockRef.current = null;
+    };
+
+    const onScrollEnd = () => {
+      const lock = scrollLockRef.current;
+      if (!lock) return;
+      scrollLockRef.current = null;
+      if (Math.abs(window.scrollY - lock.targetY) <= 48) {
+        setSpyHref(lock.href);
+      } else {
+        updateScrollState();
+      }
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      const currentHash = window.location.hash;
+      setHash(currentHash);
+      if (pathname === "/" && (currentHash === "#experience" || currentHash === "#projects")) {
+        const id = currentHash.slice(1);
+        const targetHref = `/${currentHash}`;
+        const element = document.getElementById(id);
+        if (element) {
+          const topOffset = window.innerWidth >= 640 ? 88 : 16;
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const targetY = Math.max(
+            0,
+            Math.min(
+              maxScroll,
+              Math.round(element.getBoundingClientRect().top + window.scrollY - topOffset),
+            ),
+          );
+          setSpyHref(targetHref);
+          if (Math.abs(window.scrollY - targetY) > 48) {
+            scrollToSection(targetHref, id, false);
+            return;
+          }
+        }
+      }
+      updateScrollState();
+    });
+
     window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("scrollend", onScrollEnd);
+    window.addEventListener("touchstart", onUserInteract, { passive: true });
+    window.addEventListener("wheel", onUserInteract, { passive: true });
     window.addEventListener("hashchange", onHashSync);
     window.addEventListener("popstate", onHashSync);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("touchstart", onUserInteract);
+      window.removeEventListener("wheel", onUserInteract);
       window.removeEventListener("hashchange", onHashSync);
       window.removeEventListener("popstate", onHashSync);
     };
-  }, [pathname]);
+  }, [pathname, scrollToSection]);
 
   const activeHref =
     pathname === "/" && spyHref
       ? spyHref
       : (navItems.find((item) => isNavActive(item.href, pathname, hash))?.href ?? "/#overview");
   const pillHref = hovered ?? activeHref;
+
+  useIsomorphicLayoutEffect(() => {
+    const measure = () => {
+      const target = linkRefs.current[pillHref];
+      if (!target) return;
+      const nextLeft = target.offsetLeft;
+      const nextWidth = target.offsetWidth;
+      setPill((prev) =>
+        prev.ready && prev.left === nextLeft && prev.width === nextWidth
+          ? prev
+          : { left: nextLeft, width: nextWidth, ready: true },
+      );
+    };
+
+    measure();
+    const navEl = navRef.current;
+    if (!navEl || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(navEl);
+    return () => observer.disconnect();
+  }, [pillHref]);
 
   return (
     <header className="no-print pointer-events-none fixed inset-x-0 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2.5 sm:top-4 sm:bottom-auto sm:px-6">
@@ -88,46 +202,60 @@ export function SiteHeader() {
         className="glass-nav-pill pointer-events-auto flex h-[50px] w-fit max-w-full items-center gap-1 rounded-full px-1.5 sm:h-[52px] sm:gap-2 sm:px-2.5"
       >
         <nav
-          className="flex shrink-0 items-center gap-0.5 sm:gap-1"
+          ref={navRef}
+          className="relative flex shrink-0 items-center gap-0.5 sm:gap-1"
           aria-label="页面分区"
           onPointerLeave={() => setHovered(null)}
         >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-y-0 left-0 rounded-full bg-white/90 shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1)] dark:bg-white/[0.15] dark:shadow-[0_1px_4px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]",
+              reduce || !pill.ready
+                ? "transition-none"
+                : "transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            )}
+            style={{
+              transform: `translate3d(${pill.left}px, 0, 0)`,
+              width: pill.width,
+              opacity: pill.ready ? 1 : 0,
+            }}
+          />
           {navItems.map((item) => {
             const active = item.href === activeHref;
             const highlighted = item.href === pillHref;
             return (
               <Link
                 key={item.href}
+                ref={(node) => {
+                  linkRefs.current[item.href] = node;
+                }}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 onPointerEnter={(event) => {
                   if (event.pointerType === "mouse") setHovered(item.href);
                 }}
-                onClick={() => {
+                onClick={(event) => {
+                  setHovered(null);
                   const index = item.href.indexOf("#");
                   const nextHash = index >= 0 ? item.href.slice(index) : "";
-                  setHash(nextHash);
-                  if (pathname === "/" && nextHash) {
-                    scrollLockUntilRef.current = Date.now() + 700;
-                    setSpyHref(item.href);
+                  if (
+                    pathname === "/" &&
+                    item.href.startsWith("/#") &&
+                    !event.metaKey &&
+                    !event.ctrlKey &&
+                    !event.shiftKey &&
+                    !event.altKey &&
+                    event.button === 0
+                  ) {
+                    event.preventDefault();
+                    scrollToSection(item.href, item.href.slice(2), true);
+                    return;
                   }
+                  setHash(nextHash);
                 }}
                 className="relative shrink-0 rounded-full px-2 py-1.5 text-[13px] font-normal tracking-[-0.012em] transition-[color,transform] duration-150 active:scale-[0.95] sm:px-3.5 sm:text-[14px]"
               >
-                {highlighted ? (
-                  <motion.span
-                    layoutId="nav-glass-pill"
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-white/90 shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1)] dark:bg-white/[0.15] dark:shadow-[0_1px_4px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]"
-                    style={{ borderRadius: 999 }}
-                    initial={false}
-                    transition={
-                      reduce
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 460, damping: 36, mass: 0.72 }
-                    }
-                  />
-                ) : null}
                 <span className={cn("relative z-10", highlighted ? "text-ink" : "text-muted")}>
                   {item.label}
                 </span>

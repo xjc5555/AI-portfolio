@@ -67,7 +67,7 @@ export function ExperienceCard({ item }: { item: ExperienceItem }) {
         })}
       </div>
 
-      <div id={`${item.id}-details`}>
+      <div id={`${item.id}-details`} className="[overflow-anchor:none]">
         <AnimatePresence initial={false}>
           {topic && (
             <motion.div

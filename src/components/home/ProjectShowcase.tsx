@@ -59,15 +59,7 @@ function getCycleWidth(cards: Array<HTMLAnchorElement | null>, count: number) {
   return secondCycleFirst.offsetLeft - first.offsetLeft;
 }
 
-function shiftScrollSilently(track: HTMLDivElement, delta: number) {
-  if (delta === 0) return;
-  track.style.scrollSnapType = "none";
-  track.scrollLeft += delta;
-  void track.offsetWidth;
-  track.style.scrollSnapType = "";
-}
-
-function setScrollLeftSilently(track: HTMLDivElement, left: number) {
+function setScrollLeftImmediately(track: HTMLDivElement, left: number) {
   track.style.scrollSnapType = "none";
   track.scrollLeft = left;
   void track.offsetWidth;
@@ -110,6 +102,10 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
   const didDragRef = useRef(false);
   const stopDragListeners = useRef<(() => void) | null>(null);
   const programmaticScrollingRef = useRef(false);
+  const animRafRef = useRef<number | null>(null);
+  const snapRestoreRafRef = useRef<number | null>(null);
+  const isTouchingRef = useRef(false);
+  const lastTrackWidthRef = useRef(0);
   const settleTimerRef = useRef<number | null>(null);
   const activeIndexRef = useRef(0);
   const dragRef = useRef({
@@ -122,6 +118,64 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
   const [dragging, setDragging] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const scheduleSnapRestore = useCallback((track: HTMLDivElement) => {
+    if (snapRestoreRafRef.current !== null) {
+      window.cancelAnimationFrame(snapRestoreRafRef.current);
+      snapRestoreRafRef.current = null;
+    }
+    snapRestoreRafRef.current = window.requestAnimationFrame(() => {
+      snapRestoreRafRef.current = null;
+      if (!programmaticScrollingRef.current && !dragRef.current.active) {
+        track.style.scrollSnapType = "";
+      }
+    });
+  }, []);
+
+  const shiftScrollSilentlyDeferred = useCallback(
+    (track: HTMLDivElement, delta: number) => {
+      if (delta === 0) return;
+      if (snapRestoreRafRef.current !== null) {
+        window.cancelAnimationFrame(snapRestoreRafRef.current);
+        snapRestoreRafRef.current = null;
+      }
+      track.style.scrollSnapType = "none";
+      track.scrollLeft += delta;
+      scheduleSnapRestore(track);
+    },
+    [scheduleSnapRestore],
+  );
+
+  const setScrollLeftDeferred = useCallback(
+    (track: HTMLDivElement, left: number) => {
+      if (snapRestoreRafRef.current !== null) {
+        window.cancelAnimationFrame(snapRestoreRafRef.current);
+        snapRestoreRafRef.current = null;
+      }
+      track.style.scrollSnapType = "none";
+      track.scrollLeft = left;
+      scheduleSnapRestore(track);
+    },
+    [scheduleSnapRestore],
+  );
+
+  const cancelProgrammaticScroll = useCallback(() => {
+    if (animRafRef.current !== null) {
+      window.cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = null;
+    }
+    if (snapRestoreRafRef.current !== null) {
+      window.cancelAnimationFrame(snapRestoreRafRef.current);
+      snapRestoreRafRef.current = null;
+    }
+    if (programmaticScrollingRef.current) {
+      programmaticScrollingRef.current = false;
+    }
+    const track = trackRef.current;
+    if (track && !dragRef.current.active) {
+      track.style.scrollSnapType = "";
+    }
+  }, []);
+
   const recenterIfNeeded = useCallback(() => {
     if (!shouldLoop) return;
     const track = trackRef.current;
@@ -132,58 +186,112 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
 
     const rawIndex = closestCardIndex(track, cards, true);
     if (rawIndex < count) {
-      shiftScrollSilently(track, cycleWidth);
+      shiftScrollSilentlyDeferred(track, cycleWidth);
     } else if (rawIndex >= count * 2) {
-      shiftScrollSilently(track, -cycleWidth);
+      shiftScrollSilentlyDeferred(track, -cycleWidth);
     }
-  }, [shouldLoop, count, renderedItems.length]);
+  }, [shouldLoop, count, renderedItems.length, shiftScrollSilentlyDeferred]);
 
   const scrollToRawIndex = useCallback(
-    (rawIndex: number) => {
+    (rawIndex: number, targetLogical?: number) => {
       const track = trackRef.current;
       const card = cardRefs.current[rawIndex];
       if (!track || !card) return;
-      const behavior = scrollBehavior();
-      programmaticScrollingRef.current = behavior === "smooth";
-      track.scrollTo({
-        left: cardScrollTarget(track, card, rawIndex, shouldLoop),
-        behavior,
-      });
-      if (behavior === "auto") {
-        requestAnimationFrame(() => recenterIfNeeded());
+
+      cancelProgrammaticScroll();
+
+      const logical = targetLogical ?? (shouldLoop ? rawIndex % count : rawIndex);
+      activeIndexRef.current = logical;
+      setActiveIndex(logical);
+
+      const targetLeft = cardScrollTarget(track, card, rawIndex, shouldLoop);
+      const startLeft = track.scrollLeft;
+      const delta = targetLeft - startLeft;
+      const reduced = scrollBehavior() === "auto";
+
+      const finishScroll = () => {
+        track.scrollLeft = targetLeft;
+        if (shouldLoop) {
+          const middleRaw = count + logical;
+          const middleCard = cardRefs.current[middleRaw];
+          if (middleCard) {
+            track.scrollLeft = cardScrollTarget(track, middleCard, middleRaw, true);
+          } else {
+            const cards = cardRefs.current.slice(0, renderedItems.length);
+            const cycleWidth = getCycleWidth(cards, count);
+            if (cycleWidth > 0) {
+              const currentRaw = closestCardIndex(track, cards, true);
+              if (currentRaw < count) track.scrollLeft += cycleWidth;
+              else if (currentRaw >= count * 2) track.scrollLeft -= cycleWidth;
+            }
+          }
+        }
+        programmaticScrollingRef.current = false;
+        scheduleSnapRestore(track);
+      };
+
+      if (reduced || Math.abs(delta) < 1) {
+        track.style.scrollSnapType = "none";
+        finishScroll();
+        return;
       }
+
+      programmaticScrollingRef.current = true;
+      track.style.scrollSnapType = "none";
+
+      const duration = Math.min(440, Math.max(260, Math.abs(delta) * 0.45));
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        if (!programmaticScrollingRef.current) return;
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        track.scrollLeft = startLeft + delta * eased;
+
+        if (progress < 1) {
+          animRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          animRafRef.current = null;
+          finishScroll();
+        }
+      };
+
+      animRafRef.current = window.requestAnimationFrame(step);
     },
-    [shouldLoop, recenterIfNeeded],
+    [shouldLoop, count, renderedItems.length, cancelProgrammaticScroll, scheduleSnapRestore],
   );
 
   const scrollToLogicalIndex = useCallback(
     (targetLogical: number) => {
+      cancelProgrammaticScroll();
+
       if (!shouldLoop) {
-        scrollToRawIndex(targetLogical);
+        scrollToRawIndex(targetLogical, targetLogical);
         return;
       }
 
       const track = trackRef.current;
       if (!track) return;
-      recenterIfNeeded();
 
       const cards = cardRefs.current.slice(0, renderedItems.length);
-      const currentRaw = closestCardIndex(track, cards, true);
       const candidates = [targetLogical, targetLogical + count, targetLogical + count * 2];
-      let bestRaw = candidates[1];
+      let bestRaw = targetLogical + count;
       let bestDistance = Number.POSITIVE_INFINITY;
 
       for (const candidate of candidates) {
-        const distance = Math.abs(candidate - currentRaw);
+        const card = cards[candidate];
+        if (!card) continue;
+        const distance = Math.abs(cardScrollTarget(track, card, candidate, true) - track.scrollLeft);
         if (distance < bestDistance) {
           bestDistance = distance;
           bestRaw = candidate;
         }
       }
 
-      scrollToRawIndex(bestRaw);
+      scrollToRawIndex(bestRaw, targetLogical);
     },
-    [shouldLoop, count, renderedItems.length, recenterIfNeeded, scrollToRawIndex],
+    [shouldLoop, count, renderedItems.length, cancelProgrammaticScroll, scrollToRawIndex],
   );
 
   useIsomorphicLayoutEffect(() => {
@@ -193,13 +301,15 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
 
     const targetCard = cardRefs.current[count];
     if (!targetCard) return;
-    setScrollLeftSilently(track, cardScrollTarget(track, targetCard, count, true));
+    setScrollLeftImmediately(track, cardScrollTarget(track, targetCard, count, true));
     activeIndexRef.current = 0;
   }, [count, shouldLoop, renderedItems.length]);
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+
+    lastTrackWidthRef.current = track.clientWidth;
 
     const clearSettleTimer = () => {
       if (settleTimerRef.current !== null) {
@@ -208,45 +318,68 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
       }
     };
 
+    const scheduleSettle = () => {
+      clearSettleTimer();
+      settleTimerRef.current = window.setTimeout(() => {
+        settleTimerRef.current = null;
+        if (!isTouchingRef.current && !dragRef.current.active && !programmaticScrollingRef.current) {
+          recenterIfNeeded();
+        }
+      }, 220);
+    };
+
     const sync = () => {
+      if (programmaticScrollingRef.current) return;
+
       const cards = cardRefs.current.slice(0, renderedItems.length);
       const rawIndex = closestCardIndex(track, cards, shouldLoop);
       const nextLogical = shouldLoop ? rawIndex % count : rawIndex;
       activeIndexRef.current = nextLogical;
       setActiveIndex(nextLogical);
 
-      if (shouldLoop && !programmaticScrollingRef.current && !dragRef.current.active) {
-        const bounds = getLoopBounds(track, cards, count);
-        if (bounds) {
-          if (track.scrollLeft < bounds.leftGuard) {
-            shiftScrollSilently(track, bounds.cycleWidth);
-          } else if (track.scrollLeft > bounds.rightGuard) {
-            shiftScrollSilently(track, -bounds.cycleWidth);
-          }
-        }
+      if (!isTouchingRef.current && !dragRef.current.active) {
+        scheduleSettle();
       }
+    };
 
+    const onTouchStart = () => {
+      isTouchingRef.current = true;
       clearSettleTimer();
-      settleTimerRef.current = window.setTimeout(() => {
-        programmaticScrollingRef.current = false;
-        recenterIfNeeded();
-      }, 140);
+      if (programmaticScrollingRef.current) {
+        cancelProgrammaticScroll();
+      }
+    };
+
+    const onTouchEnd = () => {
+      isTouchingRef.current = false;
+      scheduleSettle();
+    };
+
+    const onWheel = () => {
+      if (programmaticScrollingRef.current) {
+        cancelProgrammaticScroll();
+      }
     };
 
     const onScrollEnd = () => {
       clearSettleTimer();
-      programmaticScrollingRef.current = false;
-      recenterIfNeeded();
+      if (!isTouchingRef.current && !dragRef.current.active && !programmaticScrollingRef.current) {
+        recenterIfNeeded();
+      }
     };
 
     const onResize = () => {
-      if (dragRef.current.active || programmaticScrollingRef.current) return;
+      const nextWidth = track.clientWidth;
+      if (Math.abs(nextWidth - lastTrackWidthRef.current) <= 1) return;
+      lastTrackWidthRef.current = nextWidth;
+
+      if (isTouchingRef.current || dragRef.current.active || programmaticScrollingRef.current) return;
       const cards = cardRefs.current.slice(0, renderedItems.length);
       if (shouldLoop) {
         const rawIndex = count + activeIndexRef.current;
         const targetCard = cards[rawIndex];
         if (targetCard) {
-          setScrollLeftSilently(track, cardScrollTarget(track, targetCard, rawIndex, true));
+          setScrollLeftDeferred(track, cardScrollTarget(track, targetCard, rawIndex, true));
         }
       } else {
         const nextLogical = closestCardIndex(track, cards, false);
@@ -257,16 +390,25 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
 
     track.addEventListener("scroll", sync, { passive: true });
     track.addEventListener("scrollend", onScrollEnd);
+    track.addEventListener("touchstart", onTouchStart, { passive: true });
+    track.addEventListener("touchend", onTouchEnd, { passive: true });
+    track.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    track.addEventListener("wheel", onWheel, { passive: true });
     const observer = new ResizeObserver(onResize);
     observer.observe(track);
 
     return () => {
       clearSettleTimer();
+      cancelProgrammaticScroll();
       track.removeEventListener("scroll", sync);
       track.removeEventListener("scrollend", onScrollEnd);
+      track.removeEventListener("touchstart", onTouchStart);
+      track.removeEventListener("touchend", onTouchEnd);
+      track.removeEventListener("touchcancel", onTouchEnd);
+      track.removeEventListener("wheel", onWheel);
       observer.disconnect();
     };
-  }, [count, shouldLoop, renderedItems.length, recenterIfNeeded]);
+  }, [count, shouldLoop, renderedItems.length, recenterIfNeeded, cancelProgrammaticScroll, setScrollLeftDeferred]);
 
   useEffect(() => {
     return () => stopDragListeners.current?.();
@@ -277,8 +419,8 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
     const track = trackRef.current;
     if (!track) return;
 
+    cancelProgrammaticScroll();
     if (shouldLoop) {
-      programmaticScrollingRef.current = false;
       recenterIfNeeded();
     }
 

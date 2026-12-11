@@ -205,7 +205,7 @@ export function AiFloatingLauncher({ open, onOpen }: AiFloatingLauncherProps) {
       suppressTimerRef.current = window.setTimeout(() => {
         suppressClickRef.current = false;
         suppressTimerRef.current = null;
-      }, 60);
+      }, 300);
     }
 
     const { vw, vh, size, edgeMargin, minY, maxY } = getMetrics();

@@ -7,7 +7,7 @@ import { profile } from "@/data/profile";
 
 export function HeroSection() {
   return (
-    <div id="overview" className="scroll-mt-20">
+    <div id="overview" className="scroll-mt-4 sm:scroll-mt-20">
       <HeroStage className="hero-stage-band relative flex flex-col justify-center overflow-hidden pt-12 pb-20 sm:min-h-[min(82vh,740px)] sm:pt-32 sm:pb-24 md:pb-28">
         <div className="relative z-10 mx-auto w-full max-w-[1080px] px-4 sm:px-6">
           <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-12">
