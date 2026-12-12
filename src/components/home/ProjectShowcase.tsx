@@ -2,9 +2,9 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ImageIcon } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BentoCard } from "@/components/bento/BentoCard";
 import { CaseImage } from "@/components/projects/CaseImage";
 import type { Project } from "@/lib/projects";
@@ -14,6 +14,10 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
   const reduce = useReducedMotion() === true;
   const shouldLoop = projects.length > 1;
   const [activeIndex, setActiveIndex] = useState(0);
+  const wheelAccumRef = useRef(0);
+  const wheelCooldownUntilRef = useRef(0);
+  const lastWheelTimeRef = useRef(0);
+  const lastAbsDeltaRef = useRef(0);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: shouldLoop,
@@ -41,18 +45,104 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
     };
   }, [emblaApi]);
 
+  useEffect(() => {
+    if (!emblaApi || !shouldLoop) return;
+    const root = emblaApi.rootNode();
+
+    const onWheel = (event: WheelEvent) => {
+      const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1;
+      const deltaX = event.deltaX * multiplier;
+      const deltaY = event.deltaY * multiplier;
+      const horizontal =
+        Math.abs(deltaX) > Math.abs(deltaY)
+          ? deltaX
+          : event.shiftKey && Math.abs(deltaY) > 0
+            ? deltaY
+            : 0;
+
+      if (horizontal === 0) return;
+
+      event.preventDefault();
+      const now = performance.now();
+      if (now - lastWheelTimeRef.current > 160) {
+        wheelAccumRef.current = 0;
+      }
+      lastWheelTimeRef.current = now;
+
+      const absDelta = Math.abs(horizontal);
+      if (now < wheelCooldownUntilRef.current) {
+        if (absDelta > lastAbsDeltaRef.current + 14 && absDelta >= 24) {
+          wheelCooldownUntilRef.current = 0;
+        } else {
+          lastAbsDeltaRef.current = absDelta;
+          return;
+        }
+      }
+
+      lastAbsDeltaRef.current = absDelta;
+      wheelAccumRef.current += horizontal;
+
+      if (Math.abs(wheelAccumRef.current) >= 32) {
+        if (wheelAccumRef.current > 0) {
+          emblaApi.scrollNext();
+        } else {
+          emblaApi.scrollPrev();
+        }
+        wheelAccumRef.current = 0;
+        wheelCooldownUntilRef.current = now + 340;
+      }
+    };
+
+    root.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      root.removeEventListener("wheel", onWheel);
+    };
+  }, [emblaApi, shouldLoop]);
+
   return (
     <>
       <div className="mx-auto flex w-full max-w-[1080px] items-center justify-between gap-4 px-4 sm:px-6">
         <h2 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[40px]">
           项目经历
         </h2>
+        {shouldLoop && (
+          <div className="hidden items-center gap-2 sm:flex" role="group" aria-label="切换项目">
+            <button
+              type="button"
+              aria-label="上一个项目"
+              onClick={() => emblaApi?.scrollPrev()}
+              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-ink"
+            >
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="下一个项目"
+              onClick={() => emblaApi?.scrollNext()}
+              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-ink"
+            >
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div
         ref={emblaRef}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
         aria-label="项目画廊"
-        className="apple-showcase-track relative mt-2 w-full cursor-grab overflow-hidden pt-5 pb-4 select-none active:cursor-grabbing"
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            emblaApi?.scrollPrev();
+          } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            emblaApi?.scrollNext();
+          }
+        }}
+        className="apple-showcase-track relative mx-auto mt-2 w-full max-w-[1800px] cursor-grab overflow-hidden pt-5 pb-4 select-none focus-visible:outline-none active:cursor-grabbing"
       >
         <div className="-ml-5 flex touch-pan-y md:-ml-6">
           {projects.map((project) => (

@@ -259,6 +259,7 @@ export function AiFloatingLauncher({ open, onOpen }: AiFloatingLauncherProps) {
             alt={`${profile.name} AI 分身`}
             fill
             sizes="52px"
+            loading="eager"
             draggable={false}
             className="pointer-events-none object-cover dark:brightness-[0.95]"
           />

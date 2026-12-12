@@ -100,6 +100,8 @@ export function AiResumeChatDrawer() {
   } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputFocusedRef = useRef(false);
+  const syncViewportRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     return () => {
@@ -119,7 +121,8 @@ export function AiResumeChatDrawer() {
       const vv = window.visualViewport;
       const top = Math.max(0, Math.round(vv?.offsetTop ?? 0));
       const height = Math.max(240, Math.round(vv?.height ?? window.innerHeight));
-      const keyboardOpen = window.innerHeight - height > 120;
+      const keyboardOpen =
+        window.innerHeight - height > 120 || (inputFocusedRef.current && height < 540);
       setAiKeyboardOpen(keyboardOpen);
       setMobileViewport((prev) =>
         prev && prev.top === top && prev.height === height && prev.keyboardOpen === keyboardOpen
@@ -128,6 +131,7 @@ export function AiResumeChatDrawer() {
       );
     };
 
+    syncViewportRef.current = syncViewport;
     const rafId = window.requestAnimationFrame(syncViewport);
     const vv = window.visualViewport;
     vv?.addEventListener("resize", syncViewport);
@@ -135,6 +139,7 @@ export function AiResumeChatDrawer() {
     window.addEventListener("resize", syncViewport);
 
     return () => {
+      syncViewportRef.current = null;
       window.cancelAnimationFrame(rafId);
       vv?.removeEventListener("resize", syncViewport);
       vv?.removeEventListener("scroll", syncViewport);
@@ -318,7 +323,7 @@ export function AiResumeChatDrawer() {
                   <Badge
                     variant="accent"
                     className={cn(
-                      "mt-1.5 whitespace-normal",
+                      "mt-1.5 whitespace-nowrap px-2.5 text-[11px] sm:text-[12px]",
                       isMobileKeyboardOpen && "hidden sm:inline-flex",
                     )}
                   >
@@ -443,6 +448,14 @@ export function AiResumeChatDrawer() {
                   placeholder="输入面试问题，或直接贴入岗位 JD 测匹配度…"
                   className="max-h-28 min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-[11px] border border-line bg-surface px-3 py-2 text-[16px] leading-6 text-ink outline-none placeholder:text-muted sm:min-h-16 sm:text-[14px]"
                   onChange={(event) => setDraft(event.target.value)}
+                  onFocus={() => {
+                    inputFocusedRef.current = true;
+                    syncViewportRef.current?.();
+                  }}
+                  onBlur={() => {
+                    inputFocusedRef.current = false;
+                    syncViewportRef.current?.();
+                  }}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && !event.shiftKey) {
                       event.preventDefault();

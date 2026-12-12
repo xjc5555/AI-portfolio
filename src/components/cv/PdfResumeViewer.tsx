@@ -62,7 +62,19 @@ export function PdfResumeViewer() {
   const [zoom, setZoom] = useState<number>(DEFAULT_ZOOM);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
   const [copiedField, setCopiedField] = useState<ContactField | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const sync = () => setIsDesktop(mq.matches);
+    const rafId = window.requestAnimationFrame(sync);
+    mq.addEventListener("change", sync);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      mq.removeEventListener("change", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -133,6 +145,11 @@ export function PdfResumeViewer() {
   }
 
   function handlePrint() {
+    if (window.innerWidth < 640) {
+      window.open(RESUME_PDF_URL, "_blank", "noopener,noreferrer");
+      toast.info("已在新窗口打开原版 PDF，可直接触发浏览器打印");
+      return;
+    }
     try {
       const frameWindow = iframeRef.current?.contentWindow;
       if (!frameWindow) throw new Error("print-unavailable");
@@ -191,67 +208,80 @@ export function PdfResumeViewer() {
 
         <div
           className={cn(
-            "w-full min-w-0 [container-type:inline-size] pb-4",
-            isFullscreen ? "min-h-0 flex-1 overflow-auto" : zoom > DEFAULT_ZOOM ? "overflow-x-auto" : "overflow-x-hidden",
+            "w-full min-w-0 [container-type:inline-size]",
+            isFullscreen && "flex min-h-0 flex-1 flex-col",
           )}
-          onClick={isFullscreen ? exitIfBackdrop : undefined}
         >
           <div
-            className="flex w-fit min-w-full items-start justify-center"
+            className={cn(
+              "w-full pb-4",
+              isFullscreen
+                ? "min-h-0 flex-1 overflow-auto"
+                : zoom > DEFAULT_ZOOM
+                  ? "overflow-x-auto"
+                  : "overflow-x-hidden",
+            )}
             onClick={isFullscreen ? exitIfBackdrop : undefined}
           >
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={
-                reduceMotion
-                  ? { duration: 0 }
-                  : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
-              }
-              style={{ "--pdf-zoom": String(zoom / 100) } as CSSProperties}
-              className={cn(
-                "relative mx-auto aspect-[210/297] shrink-0 overflow-hidden rounded-[18px] border border-line bg-white apple-product-frame transition-[width] duration-200 ease-out",
-                isFullscreen
-                  ? "w-[calc(min(960px,100cqi)*var(--pdf-zoom,1))]"
-                  : "w-[calc(min(860px,100cqi)*var(--pdf-zoom,1))]",
-              )}
-              aria-busy={!isLoaded}
+            <div
+              className="flex w-max min-w-full items-start justify-center"
+              onClick={isFullscreen ? exitIfBackdrop : undefined}
             >
-              <Image
-                src={RESUME_PREVIEW_URL}
-                alt="徐佳聪 AI 产品经理在线简历"
-                fill
-                unoptimized
-                loading="eager"
-                sizes="100vw"
-                onLoad={() => setIsLoaded(true)}
-                className="block bg-white object-contain select-none sm:hidden"
-              />
-              <iframe
-                ref={iframeRef}
-                title="徐佳聪 AI 产品经理在线简历 PDF"
-                src={`${RESUME_PDF_URL}#toolbar=0&navpanes=0&view=FitH`}
-                onLoad={() => setIsLoaded(true)}
-                className="hidden h-full w-full border-0 bg-white sm:block"
-              />
-              <div
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+                }
+                style={{ "--pdf-zoom": String(zoom / 100) } as CSSProperties}
                 className={cn(
-                  "pointer-events-none absolute inset-0 z-10 bg-white transition-opacity duration-300",
-                  isLoaded ? "opacity-0" : "opacity-100",
+                  "relative mx-auto aspect-[210/297] shrink-0 overflow-hidden rounded-[18px] border border-line bg-white apple-product-frame transition-[width] duration-200 ease-out",
+                  isFullscreen
+                    ? "w-[calc(min(960px,100cqi)*var(--pdf-zoom,1))]"
+                    : "w-[calc(min(860px,100cqi)*var(--pdf-zoom,1))]",
                 )}
-                aria-hidden="true"
+                aria-busy={!isLoaded}
               >
-                <div className="flex h-full flex-col gap-3 p-8 sm:p-12">
-                  <div className="h-8 w-2/5 animate-pulse rounded-md bg-[#f0f0f2]" />
-                  <div className="h-3 w-1/2 animate-pulse rounded-md bg-[#f5f5f7]" />
-                  <div className="mt-5 h-3 w-full animate-pulse rounded-md bg-[#f5f5f7]" />
-                  <div className="h-3 w-11/12 animate-pulse rounded-md bg-[#f5f5f7]" />
-                  <div className="h-3 w-4/5 animate-pulse rounded-md bg-[#f5f5f7]" />
-                  <div className="mt-4 h-24 w-full animate-pulse rounded-xl bg-[#f5f5f7]" />
+                <Image
+                  src={RESUME_PREVIEW_URL}
+                  alt="徐佳聪 AI 产品经理在线简历"
+                  fill
+                  unoptimized
+                  loading="eager"
+                  sizes="100vw"
+                  onLoad={() => setIsLoaded(true)}
+                  className="block bg-white object-contain select-none sm:hidden"
+                />
+                {isDesktop ? (
+                  <iframe
+                    ref={iframeRef}
+                    title="徐佳聪 AI 产品经理在线简历 PDF"
+                    src={`${RESUME_PDF_URL}#toolbar=0&navpanes=0&view=FitH`}
+                    onLoad={() => setIsLoaded(true)}
+                    className="hidden h-full w-full border-0 bg-white sm:block"
+                  />
+                ) : null}
+                <div
+                  className={cn(
+                    "pointer-events-none absolute inset-0 z-10 bg-white transition-opacity duration-300",
+                    isLoaded ? "opacity-0" : "opacity-100",
+                  )}
+                  aria-hidden="true"
+                >
+                  <div className="flex h-full flex-col gap-3 p-8 sm:p-12">
+                    <div className="h-8 w-2/5 animate-pulse rounded-md bg-[#f0f0f2]" />
+                    <div className="h-3 w-1/2 animate-pulse rounded-md bg-[#f5f5f7]" />
+                    <div className="mt-5 h-3 w-full animate-pulse rounded-md bg-[#f5f5f7]" />
+                    <div className="h-3 w-11/12 animate-pulse rounded-md bg-[#f5f5f7]" />
+                    <div className="h-3 w-4/5 animate-pulse rounded-md bg-[#f5f5f7]" />
+                    <div className="mt-4 h-24 w-full animate-pulse rounded-xl bg-[#f5f5f7]" />
+                  </div>
                 </div>
-              </div>
-              {!isLoaded ? <span className="sr-only">正在加载简历 PDF</span> : null}
-            </motion.div>
+                {!isLoaded ? <span className="sr-only">正在加载简历 PDF</span> : null}
+              </motion.div>
+            </div>
           </div>
         </div>
 
