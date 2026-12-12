@@ -57,7 +57,7 @@ export function SiteHeader() {
       window.history.replaceState(null, "", href);
       window.scrollTo({
         top: targetY,
-        behavior: smooth && !reduce ? "smooth" : "auto",
+        behavior: smooth && !reduce ? "smooth" : "instant",
       });
     },
     [reduce],
@@ -175,7 +175,9 @@ export function SiteHeader() {
   const pillHref = hovered ?? activeHref;
 
   useIsomorphicLayoutEffect(() => {
+    let active = true;
     const measure = () => {
+      if (!active) return;
       const target = linkRefs.current[pillHref];
       if (!target) return;
       const nextLeft = target.offsetLeft;
@@ -188,15 +190,31 @@ export function SiteHeader() {
     };
 
     measure();
+    void document.fonts?.ready.then(() => {
+      measure();
+    });
+
     const navEl = navRef.current;
-    if (!navEl || typeof ResizeObserver === "undefined") return;
+    if (!navEl || typeof ResizeObserver === "undefined") {
+      return () => {
+        active = false;
+      };
+    }
     const observer = new ResizeObserver(measure);
     observer.observe(navEl);
-    return () => observer.disconnect();
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
   }, [pillHref]);
 
   return (
-    <header className="no-print pointer-events-none fixed inset-x-0 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2.5 sm:top-4 sm:bottom-auto sm:px-6">
+    <header
+      className={cn(
+        "no-print pointer-events-none fixed inset-x-0 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2.5 sm:top-4 sm:bottom-auto sm:px-6",
+        aiOpen && "max-sm:hidden",
+      )}
+    >
       <div
         data-scrolled={scrolled ? "true" : undefined}
         className="glass-nav-pill pointer-events-auto flex h-[50px] w-fit max-w-full items-center gap-1 rounded-full px-1.5 sm:h-[52px] sm:gap-2 sm:px-2.5"

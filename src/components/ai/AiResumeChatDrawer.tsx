@@ -93,6 +93,11 @@ export function AiResumeChatDrawer() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [streamingId, setStreamingId] = useState<string | null>(null);
+  const [mobileViewport, setMobileViewport] = useState<{
+    top: number;
+    height: number;
+    keyboardOpen: boolean;
+  } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -103,9 +108,51 @@ export function AiResumeChatDrawer() {
   }, []);
 
   useEffect(() => {
+    if (!aiOpen) return;
+
+    const syncViewport = () => {
+      if (window.innerWidth >= 640) {
+        setMobileViewport(null);
+        return;
+      }
+      const vv = window.visualViewport;
+      const top = Math.max(0, Math.round(vv?.offsetTop ?? 0));
+      const height = Math.max(240, Math.round(vv?.height ?? window.innerHeight));
+      const keyboardOpen = window.innerHeight - height > 120;
+      setMobileViewport((prev) =>
+        prev && prev.top === top && prev.height === height && prev.keyboardOpen === keyboardOpen
+          ? prev
+          : { top, height, keyboardOpen },
+      );
+    };
+
+    const rafId = window.requestAnimationFrame(syncViewport);
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", syncViewport);
+    vv?.addEventListener("scroll", syncViewport);
+    window.addEventListener("resize", syncViewport);
+
+    const lockScroll = window.innerWidth < 640;
+    const previousOverflow = lockScroll ? document.body.style.overflow : "";
+    if (lockScroll) {
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      vv?.removeEventListener("resize", syncViewport);
+      vv?.removeEventListener("scroll", syncViewport);
+      window.removeEventListener("resize", syncViewport);
+      if (lockScroll) {
+        document.body.style.overflow = previousOverflow;
+      }
+    };
+  }, [aiOpen]);
+
+  useEffect(() => {
     if (!aiOpen || !listRef.current) return;
     listRef.current.scrollTop = listRef.current.scrollHeight;
-  }, [aiOpen, messages, streamingId]);
+  }, [aiOpen, messages, streamingId, mobileViewport?.height]);
 
   useEffect(() => {
     if (!aiOpen) return;
@@ -221,6 +268,7 @@ export function AiResumeChatDrawer() {
   }
 
   const isStreaming = streamingId !== null;
+  const isMobileKeyboardOpen = mobileViewport?.keyboardOpen === true;
 
   return (
     <>
@@ -233,13 +281,28 @@ export function AiResumeChatDrawer() {
             role="dialog"
             aria-modal="false"
             aria-label="AI 简历分身"
-            className="liquid-glass no-print fixed inset-x-3 bottom-[calc(max(0.875rem,env(safe-area-inset-bottom))+4.25rem)] z-[70] flex max-h-[min(38rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-[18px] sm:inset-x-auto sm:right-5 sm:bottom-6 sm:w-[26rem]"
+            className="liquid-glass no-print fixed inset-0 z-[70] flex flex-col overflow-hidden rounded-none bg-canvas/95 backdrop-blur-xl sm:inset-x-auto sm:top-auto sm:right-5 sm:bottom-6 sm:h-auto sm:max-h-[min(38rem,calc(100dvh-7rem))] sm:w-[26rem] sm:rounded-[18px] sm:bg-glass"
+            style={
+              mobileViewport
+                ? {
+                    top: mobileViewport.top,
+                    height: mobileViewport.height,
+                    bottom: "auto",
+                    maxHeight: "none",
+                  }
+                : undefined
+            }
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: 12 }}
             transition={{ duration: reduce ? 0 : 0.2, ease: "easeOut" }}
           >
-            <header className="flex items-start justify-between gap-2 border-b border-line px-4 py-3.5">
+            <header
+              className={cn(
+                "flex items-start justify-between gap-2 border-b border-line px-4 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-3.5",
+                isMobileKeyboardOpen ? "pb-2.5 sm:pb-3.5" : "pb-3.5",
+              )}
+            >
               <div className="flex min-w-0 items-center gap-3">
                 <div className="relative size-10 shrink-0">
                   <Image
@@ -258,7 +321,13 @@ export function AiResumeChatDrawer() {
                   <h2 className="text-[14px] font-semibold text-ink">
                     {profile.name} · AI 简历分身
                   </h2>
-                  <Badge variant="accent" className="mt-1.5 whitespace-normal">
+                  <Badge
+                    variant="accent"
+                    className={cn(
+                      "mt-1.5 whitespace-normal",
+                      isMobileKeyboardOpen && "hidden sm:inline-flex",
+                    )}
+                  >
                     DeepSeek 驱动 · 基于真实履历知识库
                   </Badge>
                 </div>
@@ -290,7 +359,7 @@ export function AiResumeChatDrawer() {
 
             <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-4">
               {messages.length === 0 ? (
-                <div className="my-auto flex flex-col items-start gap-3 py-2">
+                <div className="flex flex-col items-start gap-3 py-2 sm:my-auto">
                   <div className="flex items-start gap-2.5">
                     <Image
                       src={profile.comicAvatar}
@@ -361,7 +430,14 @@ export function AiResumeChatDrawer() {
               )}
             </div>
 
-            <div className="border-t border-line px-3 py-3">
+            <div
+              className={cn(
+                "border-t border-line px-3 sm:py-3",
+                isMobileKeyboardOpen
+                  ? "py-2.5"
+                  : "pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+              )}
+            >
               <form
                 className="flex items-end gap-2"
                 onSubmit={(event) => {
@@ -376,9 +452,9 @@ export function AiResumeChatDrawer() {
                   id="ai-resume-question"
                   value={draft}
                   maxLength={1500}
-                  rows={2}
+                  rows={isMobileKeyboardOpen ? 1 : 2}
                   placeholder="输入面试问题，或直接贴入岗位 JD 测匹配度…"
-                  className="min-h-16 flex-1 resize-none rounded-[11px] border border-line bg-surface px-3 py-2 text-[14px] leading-6 text-ink outline-none placeholder:text-muted"
+                  className="max-h-28 min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-[11px] border border-line bg-surface px-3 py-2 text-[16px] leading-6 text-ink outline-none placeholder:text-muted sm:min-h-16 sm:text-[14px]"
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && !event.shiftKey) {
@@ -394,7 +470,7 @@ export function AiResumeChatDrawer() {
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="size-10 px-0"
+                    className="size-10 shrink-0 px-0"
                     aria-label="停止生成"
                     title="停止生成"
                     onClick={stopGeneration}
@@ -406,7 +482,7 @@ export function AiResumeChatDrawer() {
                     type="submit"
                     variant="accent"
                     size="sm"
-                    className="size-10 px-0"
+                    className="size-10 shrink-0 px-0"
                     aria-label="发送"
                     disabled={!draft.trim()}
                   >
