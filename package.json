@@ -7,12 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "resume:preview": "sips -s format jpeg -s formatOptions 90 -Z 2200 public/resume/xujiacong-ai-pm-resume.pdf --out public/resume/xujiacong-ai-pm-resume-preview.jpg"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "embla-carousel-react": "^8.6.0",
     "framer-motion": "^14.14.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.86.0",

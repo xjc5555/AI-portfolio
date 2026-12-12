@@ -13,6 +13,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import { toast } from "sonner";
 import { CvToolbar } from "@/components/cv/CvToolbar";
 import { useSiteUi } from "@/components/site/UiProvider";
@@ -20,6 +21,7 @@ import { copyText } from "@/components/ui/copy-button";
 import { cn } from "@/lib/utils";
 
 export const RESUME_PDF_URL = "/resume/xujiacong-ai-pm-resume.pdf";
+export const RESUME_PREVIEW_URL = "/resume/xujiacong-ai-pm-resume-preview.jpg";
 export const RESUME_DOWNLOAD_FILENAME = "徐佳聪-AI产品-简历.pdf";
 export const ZOOM_STEPS = [75, 90, 100, 115, 130, 150] as const;
 
@@ -190,7 +192,7 @@ export function PdfResumeViewer() {
         <div
           className={cn(
             "w-full min-w-0 [container-type:inline-size] pb-4",
-            isFullscreen ? "min-h-0 flex-1 overflow-auto" : "overflow-x-auto",
+            isFullscreen ? "min-h-0 flex-1 overflow-auto" : zoom > DEFAULT_ZOOM ? "overflow-x-auto" : "overflow-x-hidden",
           )}
           onClick={isFullscreen ? exitIfBackdrop : undefined}
         >
@@ -215,12 +217,22 @@ export function PdfResumeViewer() {
               )}
               aria-busy={!isLoaded}
             >
+              <Image
+                src={RESUME_PREVIEW_URL}
+                alt="徐佳聪 AI 产品经理在线简历"
+                fill
+                unoptimized
+                loading="eager"
+                sizes="100vw"
+                onLoad={() => setIsLoaded(true)}
+                className="block bg-white object-contain select-none sm:hidden"
+              />
               <iframe
                 ref={iframeRef}
                 title="徐佳聪 AI 产品经理在线简历 PDF"
                 src={`${RESUME_PDF_URL}#toolbar=0&navpanes=0&view=FitH`}
                 onLoad={() => setIsLoaded(true)}
-                className="block h-full w-full border-0 bg-white"
+                className="hidden h-full w-full border-0 bg-white sm:block"
               />
               <div
                 className={cn(
@@ -249,7 +261,7 @@ export function PdfResumeViewer() {
             isFullscreen && "hidden",
           )}
         >
-          <p className="min-w-0 leading-5">手机浏览器可打开系统查看器，双指缩放更顺手。</p>
+          <p className="min-w-0 leading-5">当前为高清自适应预览；如需复制文字或打印，可打开原版 PDF。</p>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <a
               href={RESUME_PDF_URL}

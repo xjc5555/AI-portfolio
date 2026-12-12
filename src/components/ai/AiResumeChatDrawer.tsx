@@ -88,7 +88,7 @@ function FormattedAssistantMessage({ content }: { content: string }) {
 }
 
 export function AiResumeChatDrawer() {
-  const { aiOpen, setAiOpen } = useSiteUi();
+  const { aiOpen, setAiOpen, setAiKeyboardOpen } = useSiteUi();
   const reduce = useReducedMotion() === true;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -113,12 +113,14 @@ export function AiResumeChatDrawer() {
     const syncViewport = () => {
       if (window.innerWidth >= 640) {
         setMobileViewport(null);
+        setAiKeyboardOpen(false);
         return;
       }
       const vv = window.visualViewport;
       const top = Math.max(0, Math.round(vv?.offsetTop ?? 0));
       const height = Math.max(240, Math.round(vv?.height ?? window.innerHeight));
       const keyboardOpen = window.innerHeight - height > 120;
+      setAiKeyboardOpen(keyboardOpen);
       setMobileViewport((prev) =>
         prev && prev.top === top && prev.height === height && prev.keyboardOpen === keyboardOpen
           ? prev
@@ -132,22 +134,14 @@ export function AiResumeChatDrawer() {
     vv?.addEventListener("scroll", syncViewport);
     window.addEventListener("resize", syncViewport);
 
-    const lockScroll = window.innerWidth < 640;
-    const previousOverflow = lockScroll ? document.body.style.overflow : "";
-    if (lockScroll) {
-      document.body.style.overflow = "hidden";
-    }
-
     return () => {
       window.cancelAnimationFrame(rafId);
       vv?.removeEventListener("resize", syncViewport);
       vv?.removeEventListener("scroll", syncViewport);
       window.removeEventListener("resize", syncViewport);
-      if (lockScroll) {
-        document.body.style.overflow = previousOverflow;
-      }
+      setAiKeyboardOpen(false);
     };
-  }, [aiOpen]);
+  }, [aiOpen, setAiKeyboardOpen]);
 
   useEffect(() => {
     if (!aiOpen || !listRef.current) return;
@@ -281,12 +275,12 @@ export function AiResumeChatDrawer() {
             role="dialog"
             aria-modal="false"
             aria-label="AI 简历分身"
-            className="liquid-glass no-print fixed inset-0 z-[70] flex flex-col overflow-hidden rounded-none bg-canvas/95 backdrop-blur-xl sm:inset-x-auto sm:top-auto sm:right-5 sm:bottom-6 sm:h-auto sm:max-h-[min(38rem,calc(100dvh-7rem))] sm:w-[26rem] sm:rounded-[18px] sm:bg-glass"
+            className="liquid-glass no-print fixed inset-x-3 bottom-[calc(max(0.875rem,env(safe-area-inset-bottom))+4.25rem)] z-[70] flex max-h-[min(32rem,calc(100dvh-9rem))] flex-col overflow-hidden rounded-[20px] sm:inset-x-auto sm:top-auto sm:right-5 sm:bottom-6 sm:h-auto sm:max-h-[min(38rem,calc(100dvh-7rem))] sm:w-[26rem] sm:rounded-[18px]"
             style={
-              mobileViewport
+              isMobileKeyboardOpen && mobileViewport
                 ? {
-                    top: mobileViewport.top,
-                    height: mobileViewport.height,
+                    top: `calc(${mobileViewport.top}px + max(0.75rem, env(safe-area-inset-top)))`,
+                    height: `calc(${mobileViewport.height}px - max(0.75rem, env(safe-area-inset-top)) - 0.5rem)`,
                     bottom: "auto",
                     maxHeight: "none",
                   }
@@ -299,8 +293,8 @@ export function AiResumeChatDrawer() {
           >
             <header
               className={cn(
-                "flex items-start justify-between gap-2 border-b border-line px-4 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-3.5",
-                isMobileKeyboardOpen ? "pb-2.5 sm:pb-3.5" : "pb-3.5",
+                "flex items-start justify-between gap-2 border-b border-line px-4 sm:py-3.5",
+                isMobileKeyboardOpen ? "py-2.5" : "py-3.5",
               )}
             >
               <div className="flex min-w-0 items-center gap-3">
@@ -430,14 +424,7 @@ export function AiResumeChatDrawer() {
               )}
             </div>
 
-            <div
-              className={cn(
-                "border-t border-line px-3 sm:py-3",
-                isMobileKeyboardOpen
-                  ? "py-2.5"
-                  : "pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
-              )}
-            >
+            <div className="border-t border-line px-3 py-2.5 sm:py-3">
               <form
                 className="flex items-end gap-2"
                 onSubmit={(event) => {

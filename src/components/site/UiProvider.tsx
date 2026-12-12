@@ -15,6 +15,8 @@ type SiteUiContextValue = {
   setCommandOpen: (open: boolean) => void;
   aiOpen: boolean;
   setAiOpen: (open: boolean) => void;
+  aiKeyboardOpen: boolean;
+  setAiKeyboardOpen: (open: boolean) => void;
   openAi: () => void;
 };
 
@@ -22,7 +24,15 @@ const SiteUiContext = createContext<SiteUiContextValue | null>(null);
 
 export function UiProvider({ children }: { children: ReactNode }) {
   const [commandOpen, setCommandOpen] = useState(false);
-  const [aiOpen, setAiOpen] = useState(false);
+  const [aiOpen, setAiOpenState] = useState(false);
+  const [aiKeyboardOpen, setAiKeyboardOpen] = useState(false);
+
+  const setAiOpen = useCallback((open: boolean) => {
+    setAiOpenState(open);
+    if (!open) {
+      setAiKeyboardOpen(false);
+    }
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -40,11 +50,19 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const openAi = useCallback(() => {
     setCommandOpen(false);
     setAiOpen(true);
-  }, []);
+  }, [setAiOpen]);
 
   const value = useMemo(
-    () => ({ commandOpen, setCommandOpen, aiOpen, setAiOpen, openAi }),
-    [aiOpen, commandOpen, openAi],
+    () => ({
+      commandOpen,
+      setCommandOpen,
+      aiOpen,
+      setAiOpen,
+      aiKeyboardOpen,
+      setAiKeyboardOpen,
+      openAi,
+    }),
+    [aiKeyboardOpen, aiOpen, commandOpen, openAi, setAiOpen],
   );
 
   return <SiteUiContext.Provider value={value}>{children}</SiteUiContext.Provider>;

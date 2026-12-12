@@ -21,7 +21,7 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { setCommandOpen, aiOpen, setAiOpen } = useSiteUi();
+  const { setCommandOpen, aiOpen, setAiOpen, aiKeyboardOpen } = useSiteUi();
   const [hash, setHash] = useState("");
   const [spyHref, setSpyHref] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -212,7 +212,7 @@ export function SiteHeader() {
     <header
       className={cn(
         "no-print pointer-events-none fixed inset-x-0 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2.5 sm:top-4 sm:bottom-auto sm:px-6",
-        aiOpen && "max-sm:hidden",
+        aiOpen && aiKeyboardOpen && "max-sm:hidden",
       )}
     >
       <div

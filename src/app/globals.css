@@ -527,16 +527,11 @@ body {
 
 .apple-showcase-track {
   --project-card-width: min(84vw, 360px);
-  --project-rail-inset: 1rem;
-  padding-inline-start: var(--project-rail-inset);
-  padding-inline-end: max(var(--project-rail-inset), calc((100% - var(--project-card-width)) / 2));
-  scroll-padding-inline: var(--project-rail-inset);
 }
 
 @media (min-width: 640px) {
   .apple-showcase-track {
     --project-card-width: 390px;
-    --project-rail-inset: 1.5rem;
   }
 }
 
@@ -549,13 +544,7 @@ body {
 @media (min-width: 1024px) {
   .apple-showcase-track {
     --project-card-width: 456px;
-    --project-rail-inset: max(1.5rem, calc((100vw - 1080px) / 2 + 1.5rem));
   }
-}
-
-.apple-showcase-track[data-loop="true"] {
-  padding-inline: 0;
-  scroll-padding-inline: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
