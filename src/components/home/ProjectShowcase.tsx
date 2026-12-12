@@ -2,7 +2,7 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { ArrowUpRight, ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BentoCard } from "@/components/bento/BentoCard";
@@ -105,26 +105,6 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         <h2 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[40px]">
           项目经历
         </h2>
-        {shouldLoop && (
-          <div className="hidden items-center gap-2 sm:flex" role="group" aria-label="切换项目">
-            <button
-              type="button"
-              aria-label="上一个项目"
-              onClick={() => emblaApi?.scrollPrev()}
-              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-ink"
-            >
-              <ChevronLeft className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-label="下一个项目"
-              onClick={() => emblaApi?.scrollNext()}
-              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-ink"
-            >
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </button>
-          </div>
-        )}
       </div>
 
       <div
