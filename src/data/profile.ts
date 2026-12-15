@@ -46,7 +46,7 @@ export const profile: ProfileData = {
   headline: "AI 产品经理 / 技术产品经理",
   availability: "求职中 · 2027 届硕士",
   summary:
-    "东北大学人工智能硕士在读，2027 届。有算法和 AI 产品实践，熟悉模型的能力边界，也了解 AI 产品从设计、验证到落地的过程。",
+    "东北大学人工智能硕士在读，2027 届。有算法和 AI 产品实践，熟悉模型的能力边界，了解 AI 产品从设计、验证到落地的过程。",
   email: "xujiacong0617@163.com",
   wechat: "xjc15561585533",
   location: "中国 · 沈阳 / 可全国实习与校招",

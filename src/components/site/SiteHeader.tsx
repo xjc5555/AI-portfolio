@@ -29,7 +29,12 @@ export function SiteHeader() {
   const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
   const navRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const scrollLockRef = useRef<{ href: string; targetY: number; expiresAt: number } | null>(null);
+  const scrollLockRef = useRef<{
+    href: string;
+    targetY: number;
+    startedAt: number;
+    expiresAt: number;
+  } | null>(null);
   const reduce = useReducedMotion() === true;
 
   const scrollToSection = useCallback(
@@ -53,7 +58,8 @@ export function SiteHeader() {
       setHovered(null);
       setHash(`#${id}`);
       setSpyHref(href);
-      scrollLockRef.current = { href, targetY, expiresAt: Date.now() + 1800 };
+      const now = Date.now();
+      scrollLockRef.current = { href, targetY, startedAt: now, expiresAt: now + 1800 };
       window.history.replaceState(null, "", href);
       window.scrollTo({
         top: targetY,
@@ -76,7 +82,7 @@ export function SiteHeader() {
 
       const lock = scrollLockRef.current;
       if (lock) {
-        if (Math.abs(y - lock.targetY) <= 4) {
+        if (Math.abs(y - lock.targetY) <= 2 && Date.now() - lock.startedAt > 120) {
           scrollLockRef.current = null;
           setSpyHref(lock.href);
           return;
@@ -108,13 +114,15 @@ export function SiteHeader() {
       updateScrollState();
     };
 
-    const onUserInteract = () => {
+    const onUserInteract = (event: Event) => {
+      if (event.target instanceof Node && navRef.current?.contains(event.target)) return;
       scrollLockRef.current = null;
     };
 
     const onScrollEnd = () => {
       const lock = scrollLockRef.current;
       if (!lock) return;
+      if (Date.now() - lock.startedAt < 120) return;
       scrollLockRef.current = null;
       if (Math.abs(window.scrollY - lock.targetY) <= 48) {
         setSpyHref(lock.href);

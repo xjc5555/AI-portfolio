@@ -97,6 +97,7 @@ export function AiResumeChatDrawer() {
     top: number;
     height: number;
     keyboardOpen: boolean;
+    isMobile: boolean;
   } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -113,7 +114,9 @@ export function AiResumeChatDrawer() {
     if (!aiOpen) return;
 
     const syncViewport = () => {
-      if (window.innerWidth >= 640) {
+      const isMobile = window.innerWidth < 640;
+      const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+      if (!isMobile && !isCoarsePointer) {
         setMobileViewport(null);
         setAiKeyboardOpen(false);
         return;
@@ -123,11 +126,15 @@ export function AiResumeChatDrawer() {
       const height = Math.max(240, Math.round(vv?.height ?? window.innerHeight));
       const keyboardOpen =
         window.innerHeight - height > 120 || (inputFocusedRef.current && height < 540);
-      setAiKeyboardOpen(keyboardOpen);
+      setAiKeyboardOpen(isMobile && keyboardOpen);
       setMobileViewport((prev) =>
-        prev && prev.top === top && prev.height === height && prev.keyboardOpen === keyboardOpen
+        prev &&
+        prev.top === top &&
+        prev.height === height &&
+        prev.keyboardOpen === keyboardOpen &&
+        prev.isMobile === isMobile
           ? prev
-          : { top, height, keyboardOpen },
+          : { top, height, keyboardOpen, isMobile },
       );
     };
 
@@ -267,7 +274,9 @@ export function AiResumeChatDrawer() {
   }
 
   const isStreaming = streamingId !== null;
-  const isMobileKeyboardOpen = mobileViewport?.keyboardOpen === true;
+  const isTouchKeyboardOpen = mobileViewport?.keyboardOpen === true;
+  const isMobileKeyboardOpen = isTouchKeyboardOpen && mobileViewport?.isMobile === true;
+  const isTabletKeyboardOpen = isTouchKeyboardOpen && mobileViewport?.isMobile === false;
 
   return (
     <>
@@ -289,7 +298,13 @@ export function AiResumeChatDrawer() {
                     bottom: "auto",
                     maxHeight: "none",
                   }
-                : undefined
+                : isTabletKeyboardOpen && mobileViewport
+                  ? {
+                      top: `calc(${mobileViewport.top}px + 4.75rem)`,
+                      maxHeight: `calc(${mobileViewport.height}px - 5.5rem)`,
+                      bottom: "auto",
+                    }
+                  : undefined
             }
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -446,7 +461,7 @@ export function AiResumeChatDrawer() {
                   maxLength={1500}
                   rows={isMobileKeyboardOpen ? 1 : 2}
                   placeholder="输入面试问题，或直接贴入岗位 JD 测匹配度…"
-                  className="max-h-28 min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-[11px] border border-line bg-surface px-3 py-2 text-[16px] leading-6 text-ink outline-none placeholder:text-muted sm:min-h-16 sm:text-[14px]"
+                  className="max-h-28 min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-[11px] border border-line bg-surface px-3 py-2 text-[16px] leading-6 text-ink outline-none placeholder:text-muted sm:min-h-16 [@media(hover:hover)_and_(pointer:fine)]:text-[14px]"
                   onChange={(event) => setDraft(event.target.value)}
                   onFocus={() => {
                     inputFocusedRef.current = true;
