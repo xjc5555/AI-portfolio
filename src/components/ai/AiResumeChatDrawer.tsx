@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { RotateCcw, Send, Square, X } from "lucide-react";
 import Image from "next/image";
-import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AiFloatingLauncher } from "@/components/ai/AiFloatingLauncher";
 import { aiPresets, resolveAiAnswer } from "@/data/ai-qa";
 import { profile } from "@/data/profile";
@@ -88,7 +88,7 @@ function FormattedAssistantMessage({ content }: { content: string }) {
 }
 
 export function AiResumeChatDrawer() {
-  const { aiOpen, setAiOpen, setAiKeyboardOpen } = useSiteUi();
+  const { aiOpen, setAiOpen, setAiKeyboardOpen, pendingAiPrompt, consumePendingAiPrompt } = useSiteUi();
   const reduce = useReducedMotion() === true;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -100,6 +100,7 @@ export function AiResumeChatDrawer() {
     isMobile: boolean;
   } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const askRef = useRef<(question: string) => Promise<void>>(async () => {});
   const listRef = useRef<HTMLDivElement>(null);
   const inputFocusedRef = useRef(false);
   const syncViewportRef = useRef<(() => void) | null>(null);
@@ -168,6 +169,18 @@ export function AiResumeChatDrawer() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [aiOpen, setAiOpen]);
+
+  useEffect(() => {
+    if (!aiOpen || !pendingAiPrompt) return;
+    const prompt = pendingAiPrompt;
+    const shouldDraft = streamingId !== null;
+    consumePendingAiPrompt();
+    if (shouldDraft) {
+      queueMicrotask(() => setDraft(prompt));
+      return;
+    }
+    void askRef.current(prompt);
+  }, [aiOpen, pendingAiPrompt, streamingId, consumePendingAiPrompt]);
 
   function stopGeneration() {
     abortRef.current?.abort();
@@ -273,6 +286,10 @@ export function AiResumeChatDrawer() {
     }
   }
 
+  useLayoutEffect(() => {
+    askRef.current = ask;
+  });
+
   const isStreaming = streamingId !== null;
   const isTouchKeyboardOpen = mobileViewport?.keyboardOpen === true;
   const isMobileKeyboardOpen = isTouchKeyboardOpen && mobileViewport?.isMobile === true;
@@ -317,7 +334,7 @@ export function AiResumeChatDrawer() {
                 isMobileKeyboardOpen ? "py-2.5" : "py-3.5",
               )}
             >
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <div className="relative size-10 shrink-0">
                   <Image
                     src={profile.comicAvatar}
@@ -331,18 +348,18 @@ export function AiResumeChatDrawer() {
                     aria-hidden="true"
                   />
                 </div>
-                <div className="min-w-0">
-                  <h2 className="text-[14px] font-semibold text-ink">
+                <div className="min-w-0 flex-1">
+                  <h2 className="truncate text-[14px] font-semibold text-ink">
                     {profile.name} · AI 简历分身
                   </h2>
                   <Badge
                     variant="accent"
                     className={cn(
-                      "mt-1.5 whitespace-nowrap px-2.5 text-[11px] sm:text-[12px]",
+                      "mt-1.5 max-w-full overflow-hidden px-2 text-[10.5px] sm:px-2.5 sm:text-[12px]",
                       isMobileKeyboardOpen && "hidden sm:inline-flex",
                     )}
                   >
-                    DeepSeek 驱动 · 基于真实履历知识库
+                    <span className="min-w-0 truncate">DeepSeek 驱动 · 基于真实履历知识库</span>
                   </Badge>
                 </div>
               </div>

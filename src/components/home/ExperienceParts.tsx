@@ -73,7 +73,7 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 export function Field({ kicker, text }: { kicker: string; text: string }) {
   return (
     <div>
-      <dt className="font-mono text-[12px] text-accent">{kicker}</dt>
+      <dt className="text-[12px] font-semibold text-muted">{kicker}</dt>
       <dd className="mt-1 text-[14px] font-normal leading-[1.55] tracking-[-0.014em] text-muted">{text}</dd>
     </div>
   );

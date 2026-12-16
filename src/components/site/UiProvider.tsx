@@ -17,7 +17,9 @@ type SiteUiContextValue = {
   setAiOpen: (open: boolean) => void;
   aiKeyboardOpen: boolean;
   setAiKeyboardOpen: (open: boolean) => void;
-  openAi: () => void;
+  pendingAiPrompt: string | null;
+  consumePendingAiPrompt: () => void;
+  openAi: (presetPrompt?: string) => void;
 };
 
 const SiteUiContext = createContext<SiteUiContextValue | null>(null);
@@ -26,6 +28,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const [aiOpen, setAiOpenState] = useState(false);
   const [aiKeyboardOpen, setAiKeyboardOpen] = useState(false);
+  const [pendingAiPrompt, setPendingAiPrompt] = useState<string | null>(null);
 
   const setAiOpen = useCallback((open: boolean) => {
     setAiOpenState(open);
@@ -47,10 +50,20 @@ export function UiProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const openAi = useCallback(() => {
-    setCommandOpen(false);
-    setAiOpen(true);
-  }, [setAiOpen]);
+  const consumePendingAiPrompt = useCallback(() => {
+    setPendingAiPrompt(null);
+  }, []);
+
+  const openAi = useCallback(
+    (presetPrompt?: string) => {
+      if (typeof presetPrompt === "string" && presetPrompt.trim()) {
+        setPendingAiPrompt(presetPrompt.trim());
+      }
+      setCommandOpen(false);
+      setAiOpen(true);
+    },
+    [setAiOpen],
+  );
 
   const value = useMemo(
     () => ({
@@ -60,9 +73,11 @@ export function UiProvider({ children }: { children: ReactNode }) {
       setAiOpen,
       aiKeyboardOpen,
       setAiKeyboardOpen,
+      pendingAiPrompt,
+      consumePendingAiPrompt,
       openAi,
     }),
-    [aiKeyboardOpen, aiOpen, commandOpen, openAi, setAiOpen],
+    [aiKeyboardOpen, aiOpen, commandOpen, consumePendingAiPrompt, openAi, pendingAiPrompt, setAiOpen],
   );
 
   return <SiteUiContext.Provider value={value}>{children}</SiteUiContext.Provider>;

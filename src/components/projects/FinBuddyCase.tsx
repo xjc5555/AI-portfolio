@@ -1,5 +1,5 @@
 import type { Project } from "@/lib/projects";
-import { ProductCase, type Scene } from "./ProductCase";
+import { ProductCase, type NextProject, type Scene } from "./ProductCase";
 
 const scenes: Scene[] = [
   {
@@ -67,12 +67,21 @@ const scenes: Scene[] = [
   },
 ];
 
-export function FinBuddyCase({ project }: { project: Project }) {
+const overview: [string, string][] = [
+  ["场景与痛点", "刚开始管理生活费的大学生，往往要在不同工具间切换才能完成记账、算心愿存款、做理财测评与识别“高收益”兼职风险。"],
+  ["核心思路与取舍", "采用“上方状态卡 + 下方多意图对话与表单”同屏结构，预算、心愿、消费结构与对话改动实时互相校验。"],
+  ["AI 与交互边界", "普通记账与概念问答共用主对话框；触发刷单等高危咨询立即切换为“高危咨询 / 风险接管中”提醒策略，同时保持现有账目、预算与心愿原值不被污染。"],
+  ["当前状态", "对应 Netlify 044e9a7 版本的本地前后端运行案例（内置演示样例与规则回复）；第 07 景主动复盘实测暴露的 2 处状态写入校验问题。"],
+];
+
+export function FinBuddyCase({ project, nextProject }: { project: Project; nextProject?: NextProject }) {
   return (
     <ProductCase
       project={project}
       scenes={scenes}
       coverAlt="财搭子的预算总览、心愿进度与风险对话"
+      overview={overview}
+      nextProject={nextProject}
     />
   );
 }

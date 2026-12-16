@@ -1,5 +1,5 @@
 import type { Project } from "@/lib/projects";
-import { ProductCase, type Scene } from "./ProductCase";
+import { ProductCase, type NextProject, type Scene } from "./ProductCase";
 
 const scenes: Scene[] = [
   {
@@ -31,12 +31,26 @@ const scenes: Scene[] = [
   },
 ];
 
-export function GymPartnerCase({ project }: { project: Project }) {
+const overview: [string, string][] = [
+  ["场景与痛点", "健身房现场突发只剩 20 分钟或下一台器械被占用时，逐项手动改动作繁琐，且容易打乱长期周计划或丢掉已练记录。"],
+  ["核心思路与取舍", "从实际已完成的逐组记录出发，把多步跳过、重排或替换合成一张带理由与估计用时的预览提案卡片，不直接静默改动课表。"],
+  ["AI 与交互边界", "AI 提案仅作用于「仅本次」剩余动作且已有完成组的动作整项保留；点击应用时重检当前进度（若刚新完成一组则旧提案失效），应用后训练未推进前支持一键撤销。"],
+  ["当前状态", "基于 openGym 1.4.2 跑通本地训练与手动调整流程并整理开发基线，AI 现场调整方案处于第一阶段交互设计。"],
+];
+
+export function GymPartnerCase({ project, nextProject }: { project: Project; nextProject?: NextProject }) {
   return (
-    <ProductCase project={project} scenes={scenes} coverAlt="openGym 的每周计划、逐组训练记录与动作调整菜单">
-      <section className="border-t border-line py-12 sm:py-16">
+    <ProductCase
+      project={project}
+      scenes={scenes}
+      coverAlt="openGym 的每周计划、逐组训练记录与动作调整菜单"
+      overview={overview}
+      extraChapters={[{ id: "scene-04", title: "让用户先看清改动，再决定是否应用" }]}
+      nextProject={nextProject}
+    >
+      <section id="scene-04" className="scroll-mt-20 border-t border-line py-12 sm:scroll-mt-28 sm:py-16">
         <h2 className="flex items-baseline gap-3 text-[22px] font-semibold leading-snug tracking-tight sm:gap-5 sm:text-[34px]">
-          <span className="shrink-0 tabular-nums text-[#66717f] dark:text-[#a4afbd]">04</span>
+          <span className="shrink-0 font-mono tabular-nums text-muted">04</span>
           <span>让用户先看清改动，再决定是否应用</span>
         </h2>
         <p className="mt-4 text-base leading-8 text-muted sm:text-lg">第一阶段交互设计。示例场景是训练只剩 20 分钟，下一台器械被占用。</p>

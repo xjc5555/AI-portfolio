@@ -16,6 +16,7 @@ const SPY_SECTIONS = [
   { id: "overview", href: "/#overview" },
   { id: "experience", href: "/#experience" },
   { id: "projects", href: "/#projects" },
+  { id: "extensions", href: "/#extensions" },
 ] as const;
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -36,7 +37,19 @@ export function SiteHeader() {
     startedAt: number;
     expiresAt: number;
   } | null>(null);
+  const prevPathnameRef = useRef<string | null>(null);
   const reduce = useReducedMotion() === true;
+
+  const clearHomeHash = useCallback(() => {
+    if (window.location.pathname === "/" && window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}`,
+      );
+    }
+    setHash("");
+  }, []);
 
   const scrollToSection = useCallback(
     (href: string, id: string, smooth: boolean) => {
@@ -57,17 +70,16 @@ export function SiteHeader() {
             );
 
       setHovered(null);
-      setHash(`#${id}`);
+      clearHomeHash();
       setSpyHref(href);
       const now = Date.now();
       scrollLockRef.current = { href, targetY, startedAt: now, expiresAt: now + 1800 };
-      window.history.replaceState(null, "", href);
       window.scrollTo({
         top: targetY,
         behavior: smooth && !reduce ? "smooth" : "instant",
       });
     },
-    [reduce],
+    [clearHomeHash, reduce],
   );
 
   useEffect(() => {
@@ -93,7 +105,7 @@ export function SiteHeader() {
       }
 
       if (y + window.innerHeight >= document.documentElement.scrollHeight - 40) {
-        setSpyHref("/#projects");
+        setSpyHref("/#extensions");
         return;
       }
 
@@ -111,7 +123,20 @@ export function SiteHeader() {
     };
 
     const onHashSync = () => {
-      setHash(window.location.hash);
+      const currentHash = window.location.hash;
+      if (
+        pathname === "/" &&
+        (currentHash === "#overview" ||
+          currentHash === "#experience" ||
+          currentHash === "#projects" ||
+          currentHash === "#extensions")
+      ) {
+        const id = currentHash.slice(1);
+        const targetHref = `/${currentHash}`;
+        scrollToSection(targetHref, id, false);
+        return;
+      }
+      setHash(currentHash);
       updateScrollState();
     };
 
@@ -134,10 +159,38 @@ export function SiteHeader() {
 
     const rafId = window.requestAnimationFrame(() => {
       const currentHash = window.location.hash;
+      const navEntry = performance.getEntriesByType("navigation")[0] as
+        | PerformanceNavigationTiming
+        | undefined;
+      const isHomeReload = prevPathnameRef.current === null && navEntry?.type === "reload";
+      prevPathnameRef.current = pathname;
+
       setHash(currentHash);
-      if (pathname === "/" && (currentHash === "#experience" || currentHash === "#projects")) {
+      if (
+        pathname === "/" &&
+        (currentHash === "#overview" ||
+          currentHash === "#experience" ||
+          currentHash === "#projects" ||
+          currentHash === "#extensions")
+      ) {
+        if (isHomeReload) {
+          clearHomeHash();
+          window.scrollTo({ top: 0, behavior: "instant" });
+          setSpyHref("/#overview");
+          return;
+        }
+
         const id = currentHash.slice(1);
         const targetHref = `/${currentHash}`;
+        if (id === "overview") {
+          clearHomeHash();
+          if (window.scrollY > 0) {
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }
+          setSpyHref("/#overview");
+          return;
+        }
+
         const element = document.getElementById(id);
         if (element) {
           const topOffset = window.innerWidth >= 640 ? 88 : 16;
@@ -154,6 +207,7 @@ export function SiteHeader() {
             scrollToSection(targetHref, id, false);
             return;
           }
+          clearHomeHash();
         }
       }
       updateScrollState();
@@ -175,7 +229,7 @@ export function SiteHeader() {
       window.removeEventListener("hashchange", onHashSync);
       window.removeEventListener("popstate", onHashSync);
     };
-  }, [pathname, scrollToSection]);
+  }, [clearHomeHash, pathname, scrollToSection]);
 
   const activeHref =
     pathname === "/" && spyHref
@@ -220,17 +274,17 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "no-print pointer-events-none fixed inset-x-0 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2.5 sm:top-4 sm:bottom-auto sm:px-6",
+        "no-print pointer-events-none fixed inset-x-0 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-1.5 sm:top-4 sm:bottom-auto sm:px-6",
         aiOpen && aiKeyboardOpen && "max-sm:hidden",
       )}
     >
       <div
         data-scrolled={scrolled ? "true" : undefined}
-        className="glass-nav-pill pointer-events-auto flex h-[50px] w-fit max-w-full items-center gap-1 rounded-full px-1.5 sm:h-[52px] sm:gap-2 sm:px-2.5"
+        className="glass-nav-pill pointer-events-auto flex h-[50px] w-fit max-w-full flex-nowrap items-center gap-0.5 rounded-full px-1 sm:h-[52px] sm:gap-2 sm:px-2.5"
       >
         <nav
           ref={navRef}
-          className="relative flex shrink-0 items-center gap-0.5 sm:gap-1"
+          className="relative flex shrink-0 items-center gap-0 sm:gap-1"
           aria-label="页面分区"
           onPointerLeave={() => setHovered(null)}
         >
@@ -286,7 +340,7 @@ export function SiteHeader() {
                   }
                   setHash(nextHash);
                 }}
-                className="relative shrink-0 rounded-full px-2 py-1.5 text-[13px] font-normal tracking-[-0.012em] transition-[color,transform] duration-150 active:scale-[0.95] sm:px-3.5 sm:text-[14px]"
+                className="relative shrink-0 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[12px] font-normal tracking-[-0.012em] transition-[color,transform] duration-150 active:scale-[0.95] sm:px-3.5 sm:text-[14px]"
               >
                 <span className={cn("relative z-10", highlighted ? "text-ink" : "text-muted")}>
                   {item.label}
@@ -317,7 +371,7 @@ export function SiteHeader() {
           <button
             type="button"
             className={cn(
-              "nav-dock-btn inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full pl-1 pr-2.5 text-[12.5px] font-normal tracking-[-0.01em] transition-[background-color,box-shadow,transform] duration-150 active:scale-95 sm:h-9 sm:gap-2 sm:pl-1.5 sm:pr-3.5 sm:text-[13.5px]",
+              "nav-dock-btn inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full pl-0.5 pr-2 text-[12px] font-normal tracking-[-0.01em] transition-[background-color,box-shadow,transform] duration-150 active:scale-95 sm:h-9 sm:gap-2 sm:pl-1.5 sm:pr-3.5 sm:text-[13.5px]",
               aiOpen
                 ? "bg-ink text-canvas"
                 : "bg-[#0071e3] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,113,227,0.3)] hover:bg-[#0077ed] dark:bg-[#0a84ff] dark:hover:bg-[#2997ff]",

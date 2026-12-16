@@ -35,7 +35,7 @@ export function ExperienceHeader({ item }: { item: ExperienceItem }) {
           {item.role}
         </h3>
       </div>
-      <span className="whitespace-nowrap font-mono text-[14px] font-normal tabular-nums text-muted sm:ml-auto sm:text-[16px]">
+      <span className="inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full border border-black/[0.1] bg-canvas px-3.5 py-1 text-[13.5px] font-semibold leading-5 tracking-[-0.01em] text-ink tabular-nums shadow-[0_1px_2.5px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] sm:ml-auto sm:px-4 sm:py-1.5 sm:text-[15px] dark:border-white/[0.13] dark:bg-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
         {item.period}
       </span>
     </header>

@@ -665,7 +665,7 @@ body {
 }
 
 @media screen {
-  body :is(button:not(.case-preview, .project-page-dot, .portrait-card, .nav-dock-btn, .modal-backdrop), a.glass-action, summary, .case-preview > span) {
+  body :is(button:not(.case-preview, .project-page-dot, .portrait-card, .nav-dock-btn, .modal-backdrop, .extension-card-btn, .workbench-plain-btn), a.glass-action, summary, .case-preview > span) {
     --tint: var(--glass-tint);
     --rim-color: var(--glass-rim);
     --lift: 2px;
@@ -736,7 +736,7 @@ body {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    body :is(button:enabled:not(.case-preview, .project-page-dot, .portrait-card, .nav-dock-btn, .modal-backdrop), a.glass-action, summary):hover,
+    body :is(button:enabled:not(.case-preview, .project-page-dot, .portrait-card, .nav-dock-btn, .modal-backdrop, .extension-card-btn, .workbench-plain-btn), a.glass-action, summary):hover,
     body .case-preview:hover > span {
       --lift: 5px;
       border-color: color-mix(in srgb, var(--accent) 55%, var(--glass-rim));
@@ -744,7 +744,7 @@ body {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    body :is(button:enabled:not(.case-preview, .project-page-dot, .portrait-card, .nav-dock-btn, .modal-backdrop), a.glass-action, summary):active {
+    body :is(button:enabled:not(.case-preview, .project-page-dot, .portrait-card, .nav-dock-btn, .modal-backdrop, .extension-card-btn, .workbench-plain-btn), a.glass-action, summary):active {
       scale: 0.97;
     }
   }

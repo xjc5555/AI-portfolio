@@ -38,7 +38,14 @@ export function CaseScreenshot({ shot, fixedFrame = false }: { shot: Shot; fixed
         <span aria-hidden="true" className="absolute right-2 bottom-2 rounded-md bg-black/70 p-1.5 text-white"><Expand size={14} /></span>
       </button>
       <figcaption className={`mt-2 text-xs leading-5 text-muted ${fixedFrame ? "min-h-10" : ""}`}>{shot.caption}</figcaption>
-      <dialog ref={dialog} aria-label={shot.caption} className="fixed inset-0 m-auto max-h-[90dvh] w-max max-w-[94vw] overflow-auto rounded-xl border border-line bg-canvas text-ink backdrop:bg-black/70">
+      <dialog
+        ref={dialog}
+        aria-label={shot.caption}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+        className="fixed inset-0 m-auto max-h-[90dvh] w-max max-w-[94vw] overflow-auto overscroll-contain rounded-xl border border-line bg-canvas text-ink backdrop:bg-black/70"
+      >
         <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-line bg-canvas px-4 py-2">
           <span className="text-sm">{shot.caption}</span>
           <button type="button" aria-label="关闭大图" className="shrink-0 cursor-pointer p-2" onClick={() => dialog.current?.close()}><X size={18} /></button>

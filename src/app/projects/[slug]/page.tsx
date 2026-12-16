@@ -2,6 +2,7 @@ import { FinBuddyCase } from "@/components/projects/FinBuddyCase";
 import { GymPartnerCase } from "@/components/projects/GymPartnerCase";
 import { CyberTaokeCase } from "@/components/projects/CyberTaokeCase";
 import { MiniCodexCase } from "@/components/projects/MiniCodexCase";
+import { ThickeningCase } from "@/components/projects/ThickeningCase";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -39,34 +40,15 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
   if (!project) notFound();
-  if (slug === "thickening") {
-    return (
-      <article className="mx-auto max-w-[1080px] px-5 pt-8 pb-28 sm:px-10 sm:pt-32 sm:pb-20">
-        <Link className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent" href="/#projects">
-          <ArrowLeft size={16} />项目经历
-        </Link>
-        <h1 className="mt-8 text-4xl font-semibold tracking-tight sm:text-6xl">{project.title}</h1>
-        <p className="mt-5 mb-8 text-lg leading-relaxed text-muted sm:text-xl">{project.subtitle}</p>
-        <figure>
-          <video className="aspect-video w-full bg-black" width={1280} height={720}
-            aria-label="浓密脱水智能助手操作演示" controls playsInline preload="none"
-            poster="/images/thickening.jpg" src={project.demoUrl} />
-          <figcaption className="mt-3 flex justify-between gap-4 text-sm text-muted">
-            <span>操作演示 · 1 分 07 秒 · 无声</span>
-            <a className="text-accent" href={project.demoUrl}>单独打开视频</a>
-          </figcaption>
-        </figure>
-        <section className="mt-10 grid gap-4 border-t border-line pt-8 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-8">
-          <h2 className="text-2xl font-semibold">项目背景</h2>
-          <p className="text-[17px] leading-8 text-muted">{project.content.trim()}</p>
-        </section>
-      </article>
-    );
-  }
-  if (slug === "cyber-taoke") return <CyberTaokeCase project={project} />;
-  if (slug === "finbuddy") return <FinBuddyCase project={project} />;
-  if (slug === "gym-partner") return <GymPartnerCase project={project} />;
-  if (slug === "mini-codex") return <MiniCodexCase project={project} />;
+  const projects = getAllProjects();
+  const currentIndex = projects.findIndex((entry) => entry.slug === project.slug);
+  const nextEntry = projects[(currentIndex + 1) % projects.length];
+  const nextProject = nextEntry ? { slug: nextEntry.slug, title: nextEntry.title } : undefined;
+  if (slug === "thickening") return <ThickeningCase project={project} nextProject={nextProject} />;
+  if (slug === "cyber-taoke") return <CyberTaokeCase project={project} nextProject={nextProject} />;
+  if (slug === "finbuddy") return <FinBuddyCase project={project} nextProject={nextProject} />;
+  if (slug === "gym-partner") return <GymPartnerCase project={project} nextProject={nextProject} />;
+  if (slug === "mini-codex") return <MiniCodexCase project={project} nextProject={nextProject} />;
 
   return (
     <div className="min-h-screen bg-parchment pt-8 pb-28 sm:pt-28 sm:pb-20">

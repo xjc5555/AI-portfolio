@@ -1,5 +1,5 @@
 import type { Project } from "@/lib/projects";
-import { ProductCase, type Scene } from "./ProductCase";
+import { ProductCase, type NextProject, type Scene } from "./ProductCase";
 
 const scenes: Scene[] = [
   {
@@ -46,6 +46,46 @@ const scenes: Scene[] = [
   },
 ];
 
-export function MiniCodexCase({ project }: { project: Project }) {
-  return <ProductCase project={project} scenes={scenes} coverAlt="Mini Codex 工作台与周末骑行报名原型" coverFocus={84} />;
+const overview: [string, string][] = [
+  ["场景与痛点", "快速验证产品想法与限时演示时，常被“生成即报错（先折腾本地环境）”和“临时改需求越改越坏”打断。"],
+  ["核心思路与取舍", "主动舍弃完整 IDE 与本地构建环境，统一输出单文件 Web App（HTML/CSS/JS 内联、CDN 依赖），把最大空间留给即时试用与独立版本对比。"],
+  ["AI 与交互边界", "代码生成后在隔离 iframe 真实运行，自动捕获脚本运行时异常、未处理的 Promise rejection 与外部 CDN 资源加载失败三类报错并回传自修复，最多重试 2 次；超时未修好保留上一可用版本兜底，多轮修改基于上一可运行版本增量改写并由用户决定是否采纳。"],
+  ["当前状态", "已跑通从自然语言需求、自检预览、多轮改版到单文件 HTML 下载的完整原型，并整理了 5 类 50 题评测集与预设验收目标。"],
+];
+
+export function MiniCodexCase({ project, nextProject }: { project: Project; nextProject?: NextProject }) {
+  return (
+    <ProductCase
+      project={project}
+      scenes={scenes}
+      coverAlt="Mini Codex 工作台与周末骑行报名原型"
+      coverFocus={84}
+      overview={overview}
+      extraChapters={[{ id: "scene-08", title: "自修复边界与 50 题评测设计" }]}
+      nextProject={nextProject}
+    >
+      <section id="scene-08" className="scroll-mt-20 border-t border-line py-12 sm:scroll-mt-28 sm:py-16">
+        <h2 className="flex items-baseline gap-3 text-[22px] font-semibold leading-snug tracking-tight sm:gap-5 sm:text-[34px]">
+          <span className="shrink-0 font-mono tabular-nums text-muted">08</span>
+          <span>自修复边界与 50 题评测设计</span>
+        </h2>
+        <p className="mt-4 text-base leading-8 text-muted sm:text-lg">
+          自建覆盖 5 类单文件 Web App 场景、每类 10 题共 50 题评测集；每题按“1 轮首次生成 + 2 轮连续修改”实测运行自修复与多轮功能保留率（以下为预设调优验收标准，非线上大盘均值）。
+        </p>
+        <dl className="mt-7 divide-y divide-line border-y border-line">
+          {[
+            ["三类异常捕获与兜底", "在隔离 iframe 中捕获脚本运行异常、未处理 Promise rejection 与外部 CDN 资源加载失败，回传堆栈最多自动修复 2 次；超时或未修好保留上一可用版本。"],
+            ["5 类原型场景（共 50 题）", "① 效率小工具（番茄钟、拖拽看板、JSON 格式化）；② 数据看板原型（时间筛选、ECharts / Chart.js 外部 CDN 加载验证）；③ 后台配置台与多步表单（条件校验、弹窗编辑与筛选）；④ Canvas 动态交互与轻量小游戏（2048、抽奖转盘、贪吃蛇坐标与空指针检查）；⑤ 本地文件解析与异步模拟工具页（CSV 统计、防抖搜索与 Promise rejection 覆盖）。"],
+            ["连续两轮修改测法", "以“带时间筛选和柱状图的销售看板”为例：跑通后第 1 轮追改“加地区筛选下拉框”，第 2 轮要求“改深色主题并增加导出按钮”；三轮跑完后除验证新导出功能，还要回点最初的时间筛选和地区下拉框确认老功能完整保留。"],
+            ["三项验收标准（预设目标）", "页面成功运行率 ≥ 90%、报错自动修复率 ≥ 60%、多轮连续修改原有功能保留率 ≥ 85%。"],
+          ].map(([label, body]) => (
+            <div key={label} className="grid gap-2 py-4 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-8">
+              <dt className="font-semibold">{label}</dt>
+              <dd className="leading-7 text-muted">{body}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </ProductCase>
+  );
 }

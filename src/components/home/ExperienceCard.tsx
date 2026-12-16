@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ExperienceHeader } from "@/components/home/ExperienceHeader";
-import { ExperienceDeepDive, pillSpring } from "@/components/home/ExperienceParts";
+import { pillSpring } from "@/components/home/ExperienceParts";
 import { LogoMark } from "@/components/home/LogoMark";
 import { OrchestrationPanel, GatePanel } from "@/components/home/MeituanTopicPanels";
 import { ComparePanel, DataPipelinePanel } from "@/components/home/MideaTopicPanels";
@@ -18,7 +18,6 @@ export function ExperienceCard({ item }: { item: ExperienceItem }) {
   const [renderedTopicId, setRenderedTopicId] = useState<string | null>(null);
   const [openVisual, setOpenVisual] = useState(false);
   const [picks, setPicks] = useState<Record<string, string>>({});
-  const [deepOpen, setDeepOpen] = useState(false);
   const openRafRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const anchorRaf1Ref = useRef<number | null>(null);
@@ -52,7 +51,6 @@ export function ExperienceCard({ item }: { item: ExperienceItem }) {
 
   function toggleTopic(id: string, triggerEl: HTMLButtonElement | null) {
     clearPendingTimers();
-    setDeepOpen(false);
 
     const nextId = topicId === id ? null : id;
     if (nextId === null) {
@@ -157,24 +155,13 @@ export function ExperienceCard({ item }: { item: ExperienceItem }) {
               aria-labelledby={`${item.id}-trigger-${renderedTopic.id}`}
               className="pt-5"
             >
-              <p className="text-[15px] font-normal leading-[1.5] tracking-[-0.014em] text-ink">
-                {renderedTopic.subtitle}
-              </p>
               <TopicCanvas
+                key={renderedTopic.id}
                 topic={renderedTopic}
                 pick={picks[renderedTopic.id]}
                 onPick={(id) => setPicks((current) => ({ ...current, [renderedTopic.id]: id }))}
                 reduce={reduce}
               />
-              {renderedTopic.deepDive && (
-                <ExperienceDeepDive
-                  panelId={`${item.id}-deep-${renderedTopic.id}`}
-                  deepDive={renderedTopic.deepDive}
-                  open={deepOpen}
-                  reduce={reduce}
-                  onToggle={() => setDeepOpen((value) => !value)}
-                />
-              )}
             </div>
           )}
         </div>

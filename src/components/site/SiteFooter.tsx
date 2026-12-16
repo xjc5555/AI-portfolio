@@ -1,12 +1,12 @@
-import { ArrowUp, Mail, MessageSquare } from "lucide-react";
+import { Mail, MessageSquare } from "lucide-react";
+import { BackToTopButton } from "@/components/site/BackToTopButton";
 import { FooterSilkString } from "@/components/site/FooterSilkString";
-import { buttonVariants } from "@/components/ui/button-variants";
 import { CopyButton } from "@/components/ui/copy-button";
 import { profile } from "@/data/profile";
 
 export function SiteFooter() {
   return (
-    <footer className="relative bg-canvas pt-10 pb-28 text-ink-muted-80 sm:py-11">
+    <footer className="relative band-to-canvas pt-10 pb-28 text-ink-muted-80 sm:py-11">
       <FooterSilkString />
       <div className="relative z-10 mx-auto w-full max-w-[1080px] px-4 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center sm:gap-8">
@@ -37,14 +37,7 @@ export function SiteFooter() {
               toastMessage="微信已复制"
               icon={<MessageSquare className="size-3.5" />}
             />
-            <a
-              href="#overview"
-              className={buttonVariants({ variant: "pearl", size: "sm" })}
-              aria-label="回到顶部"
-            >
-              <ArrowUp className="size-3.5 shrink-0" />
-              <span>顶部</span>
-            </a>
+            <BackToTopButton />
           </div>
         </div>
       </div>

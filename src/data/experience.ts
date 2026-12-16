@@ -20,6 +20,7 @@ type TopicBase = {
   title: string;
   logo?: string;
   subtitle: string;
+  lead: string;
   deepDive?: DeepDive;
 };
 
@@ -67,10 +68,8 @@ export type MigraqTopic = TopicBase & {
   problem: string;
   sixSteps: string[];
   caseTitle: string;
-  assetSources: string;
   productThinking: string;
   tiers: CapabilityTier[];
-  responsibility: string;
   fdeFlow: FdeStep[];
 };
 
@@ -84,10 +83,10 @@ export type TraceLayer = {
 export type AnknowTopic = TopicBase & {
   kind: "anknow";
   problem: string;
+  pipeline: string[];
   traceLayers: TraceLayer[];
   traceCase: { title: string; conclusion: string };
   retest: string;
-  plan: string;
 };
 
 export type OrchestrationPath = {
@@ -213,9 +212,11 @@ export const experiences: ExperienceItem[] = [
         badge: "01",
         title: "WorkBuddy 跨平台迁移",
         logo: WORKBUDDY_LOGO,
-        subtitle: "WorkBuddy 已上线「Agent 迁移专家」，通过一个 Skill 统一支持 Claude、Codex、Gemini CLI 等平台的资产迁移。",
+        subtitle:
+          "核心标准是“迁完之后用户手头的活能直接接着干”。一个 Skill 统一迁入规则、Skill、MCP 与历史工作区，单次从 20–30 分钟缩短到 3–5 分钟；Skill 版累计服务 1000+ 家客户，WorkBuddy 迁移专家调用 2000+ 次。",
+        lead: "用一个统一入口把外部 Agent 平台的规则、Skill、MCP 和历史工作区迁入 WorkBuddy，迁完手头的活直接接着干。",
         problem:
-          "B 端企业与重度用户切换 Agent 平台时，原有规则、Skill、MCP 与历史工作区难以复用，手动重配耗时且易中断业务。",
+          "换平台若只拷静态配置，写死的旧路径、规则作用域、MCP 鉴权和本地目录会对不上。上线后单次迁移从 20–30 分钟压到 3–5 分钟，Skill 版服务 1000+ 家客户，内置迁移专家调用 2000+ 次。",
         pipeline: ["8 类资产盘点", "四分类迁移边界", "SKILL + Refs + Scripts", "Dry-run 与实机校验"],
         platforms: [
           {
@@ -226,7 +227,8 @@ export const experiences: ExperienceItem[] = [
             roleBadge: "独立研发",
             targetLogo: WORKBUDDY_LOGO,
             targetName: "WorkBuddy",
-            description: "Codex 的项目规则、自定义 Skill、MCP 配置和历史会话均可迁入 WorkBuddy。Excel 分析 Skill 的模板路径修正后，已用已知结果的样表验证计算和报告生成。",
+            description:
+              "规则分清全局级和项目级，冲突项列出确认。Skill 改掉写死的旧路径并检查依赖，Excel 分析 Skill 改完模板路径后，用已知结果样表验过计算和报告；MCP 从 TOML 转成 JSON，重新鉴权后实际调接口确认连通。",
           },
           {
             id: "gemini-cli",
@@ -236,7 +238,7 @@ export const experiences: ExperienceItem[] = [
             roleBadge: "独立研发",
             targetLogo: WORKBUDDY_LOGO,
             targetName: "WorkBuddy",
-            description: "迁移工具将 Gemini CLI 的指令和插件配置转换为 WorkBuddy 支持的格式，并提示需要补齐的依赖。",
+            description: "指令和插件转成 WorkBuddy 的格式，并点名缺依赖或仍指向旧电脑的路径。",
           },
           {
             id: "claude",
@@ -246,7 +248,7 @@ export const experiences: ExperienceItem[] = [
             roleBadge: "统一入口融合",
             targetLogo: WORKBUDDY_LOGO,
             targetName: "WorkBuddy",
-            description: "Claude 原有的迁移能力已接入 WorkBuddy 迁移专家。选择 Claude 后，专家会调用对应的 Skill。",
+            description: "原有迁移能力已接进迁移专家，选中 Claude 后调用对应 Skill，按同一套规则作用域、路径和鉴权处理。",
           },
           {
             id: "trae",
@@ -256,7 +258,7 @@ export const experiences: ExperienceItem[] = [
             roleBadge: "生成框架扩展",
             targetLogo: WORKBUDDY_LOGO,
             targetName: "WorkBuddy",
-            description: "Trae 迁移沿用通用流程，通过目录映射将项目规则和自定义技能迁入 WorkBuddy。",
+            description: "沿用通用目录映射迁入项目规则和自定义技能，先分清全局级和项目级，冲突项列出确认，不直接覆盖。",
           },
           {
             id: "hermes",
@@ -266,7 +268,7 @@ export const experiences: ExperienceItem[] = [
             roleBadge: "生成框架扩展",
             targetLogo: WORKBUDDY_LOGO,
             targetName: "WorkBuddy",
-            description: "Hermes 的配置和历史资产使用独立的映射规则，仅在选择 Hermes 时加载。",
+            description: "配置和历史资产用独立映射，只在选中 Hermes 时加载，会话和项目目录单独去重。",
           },
           {
             id: "workbuddy-enterprise",
@@ -276,7 +278,7 @@ export const experiences: ExperienceItem[] = [
             roleBadge: "ToB 合规承接",
             targetLogo: WORKBUDDY_LOGO,
             targetName: "WorkBuddy 企业空间",
-            description: "从个人版转到企业版或更换设备时，迁移专家会核对账号、会话和工作目录的对应关系，避免重复导入。",
+            description: "个人版转到企业版或换设备时，核对跨设备账号、会话和本地 cwd 的对应关系并去重。",
           },
         ],
         boundaries: [
@@ -305,12 +307,16 @@ export const experiences: ExperienceItem[] = [
           title: "Skill 构建四步法与 ToB 产品取舍",
           items: [
             {
-              label: "Skill 构建四步法",
-              text: "① 先写准头部 description 划定触发边界保路由准确；② 拆为 SKILL.md（主流程与确认卡点）+ References（按需加载各平台差异规则保上下文干净）+ Scripts（固化扫描/转换/校验确定性动作）；③ 真实复杂样本跑通并将缺依赖/路径变化/无权限转为清晰操作指引；④ 多平台向上收拢统一入口、底层独立维护。",
+              label: "Skill 三层结构",
+              text: "头部 description 划定触发边界；SKILL.md 写主流程与冲突确认卡点；References 按平台存差异规则并在选定来源后加载；Scripts 固化扫描、TOML 转 JSON 和去重，原始数据只读。",
             },
             {
-              label: "为什么企业客户不能直接让员工各自用 Codex 迁移？",
-              text: "① Codex 不掌握目标端 WorkBuddy 的私有规范（规则生效层级、MCP JSON 结构、跨设备映射），临场摸索易转错格式或覆盖企业默认配置导致任务中断；② 企业成批推坐席包含大量不懂命令行的销售、运营人员及旧工具订阅到期人员，统一入口才能让员工 3–5 分钟稳妥接续工作、控制大盘交付风险。",
+              label: "为什么不让员工各自用 Codex 迁移",
+              text: "Codex 即使联网也不掌握 WorkBuddy 的规则层级、MCP JSON 结构和跨设备映射，很容易漏改路径或覆盖企业配置；成批推广面向大量不懂命令行的销售和运营，需要统一低门槛入口。",
+            },
+            {
+              label: "上线复盘：重做第一版改两处",
+              text: "第一版全量搬静态配置，用户迁完还要自己查失效 MCP。重做会把有效性校验前移到扫描期直接过滤失效项并列清缺鉴权服务；数据上补盯「迁入资产首次调用成功率」，按卡点反推提示。",
             },
           ],
         },
@@ -321,9 +327,11 @@ export const experiences: ExperienceItem[] = [
         badge: "02",
         title: "MigraQ 企业升级图谱",
         logo: WORKBUDDY_LOGO,
-        subtitle: "企业迁入 WorkBuddy 后，员工已经能用 AI 处理零散任务，团队负责人还需要判断哪些用法值得推广。MigraQ 将企业 AI 落地六步法整理成可按行业、岗位和转型阶段筛选的场景卡。售前点击卡片即可带着任务打开 WorkBuddy 演示，会后客户也能从同一入口自行试用。",
+        subtitle:
+          "按行业、岗位和转型阶段筛选场景卡，串起两段链路：售前 FDE 现场唤起演示打单，售后客户从同一入口自助冷启动。",
+        lead: "把“企业 AI 落地六步法”做成可按行业、岗位和阶段筛选的场景图谱网站，点卡片就能带着任务拉起本地 WorkBuddy 客户端。",
         problem:
-          "客户迁入 WorkBuddy 后常卡在“个人会简单对话，但团队不知如何沉淀标准流程、何时接入企业知识库与经营系统”的冷启动阶段。",
+          "客户迁入后个人会简单对话，但团队负责人不知道下一步怎么沉淀标准流程。同一套图谱既供售前 FDE 现场演示，也留给客户团队会后自助上手。",
         sixSteps: [
           "01 个人提效",
           "02 团队协同",
@@ -333,7 +341,6 @@ export const experiences: ExperienceItem[] = [
           "06 人机边界重构",
         ],
         caseTitle: "销售团队怎么选场景",
-        assetSources: "常用场景复用 WorkBuddy 现有的提示词、Skill 和专家配置。招投标等复杂场景来自脱敏后的售前案例。盘点发现的缺口由团队补充，例如用于编写客户背调流程的 SOP 搭建 Skill。",
         productThinking:
           "团队已经沉淀了企业 AI 落地六步法，但销售看完文档，仍然要自己判断从哪件事开始。我把场景按行业、岗位和转型阶段组织成可筛选的图谱，并负责网站的制作、部署和维护，让六步法从一份文档变成前场可以直接拿去对客演示的工具。",
         tiers: [
@@ -342,41 +349,54 @@ export const experiences: ExperienceItem[] = [
             task: "整理拜访纪要",
             tierLabel: "Prompt",
             question: "拜访结束后，下次要跟客户确认什么？",
-            scenario: "销售把拜访笔记交给 WorkBuddy，提取客户诉求、待确认的问题和下次跟进事项。",
+            scenario: "把拜访笔记交给 WorkBuddy，抽出客户诉求、待确认问题和下次跟进。",
           },
           {
             id: "skill",
             task: "统一客户背调流程",
             tierLabel: "Skill",
             question: "新人做客户背调，具体要查什么、怎样算完成？",
-            scenario: "从图谱打开 SOP 搭建 Skill 后，先确认所用工具、触发条件和常见异常，每轮最多问三个问题。生成的流程会把“核查资质”写成“在企查查核对注册资本与涉诉记录”，并附上验收清单。",
+            scenario:
+              "「SOP 搭建」Skill 先最多问 3 个并附选项，补齐触发条件、工具和常见异常；再按需加载模板，把“核查资质”写成“去企查查核对注册资本与涉诉记录”，附上“是/否”验收清单；末尾给出可复用的协作提示词。",
           },
           {
             id: "expert",
             task: "准备投标方案",
             tierLabel: "专家团",
             question: "收到招标书，哪些需求有案例支撑，哪些报价需要复核？",
-            scenario: "需求专家拆解招标要求，方案专家通过 MCP 查询历史中标案例和报价，合规专家核对商务红线。标书初稿交给售前复核。",
+            scenario: "需求专家拆招标要求，方案专家用 MCP 查历史中标和报价，合规专家核对商务红线，初稿交售前复核。",
           },
         ],
-        responsibility: "参与场景资产建设，设计并调优 SOP 搭建 Skill，独立完成图谱网站的开发、部署和维护。",
         fdeFlow: [
           {
             step: "01",
             title: "锁定业务事",
-            text: "按客户所属行业、岗位与当前转型阶段快速筛选，锁定一件具体的业务事。",
+            text: "按行业、岗位和转型阶段筛出一件具体的业务事。",
           },
           {
             step: "02",
             title: "讲清演进路径",
-            text: "顺着三层导航带销售负责人看懂演进路径：个人拜访纪要 / 邮件晨报用 Prompt → 全员统一客户背景调研用带模板 Skill → 结合招标书、案例库与产品资料出方案用专家与专家团。",
+            text: "个人纪要用 Prompt，全员背调用带模板的 Skill，投标方案用需求、方案和合规专家团。",
           },
           {
             step: "03",
             title: "当场跑出效果",
-            text: "点击场景卡片带预置任务直接拉起本地 WorkBuddy 客户端当场跑出效果，会后留给客户团队自助上手。",
+            text: "点场景卡带预置任务拉起本地 WorkBuddy，售前当场演示，会后同一入口留给客户自助上手。",
           },
         ],
+        deepDive: {
+          title: "场景资产来源与负责范围",
+          items: [
+            {
+              label: "场景资产来源",
+              text: "官方库和内部广场直接复用；标杆客户售前案例脱敏后补深水区；空白高频场景自建，例如 SOP 搭建 Skill。",
+            },
+            {
+              label: "负责范围",
+              text: "参与盘点并调优 SOP 搭建 Skill。图谱网站的制作、部署和维护独立完成。",
+            },
+          ],
+        },
       },
       {
         kind: "anknow",
@@ -385,19 +405,34 @@ export const experiences: ExperienceItem[] = [
         title: "AnKnow 可观测与测评",
         logo: "/images/logos/anknow.png",
         subtitle: "AnKnow 是腾讯云内部的多 Agent 平台。负责 Trace 排障和批量测评两个模块的方案与交互设计，让研发和运营能查到回答出错的环节，改完配置后自行复测。",
-        problem: "运营查询支付模块的高优工单，随后追问“只看还没关闭的”，结果里却出现了已关闭工单。",
+        lead: "在内部多 Agent 平台主导 Trace 排障与沙箱批量测评，让运营自己定位偏差环节、改完配置自主回归。",
+        problem: "以前回答出错看不见中间调用，改完提示词想跑一批题每次都要找研发写脚本。累计推进 10+ 项需求上线并接入灯塔运营看板。",
+        pipeline: ["Agent 版本定位", "Session 上下文", "Trace 单次请求", "Span 工具入参", "沙箱批量复测"],
         traceCase: {
           title: "工单助手为什么返回了已关闭的工单？",
-          conclusion: "这次应调整工具的状态参数说明。如果参数正确、接口却返回无权限，则应检查账号授权。",
+          conclusion:
+            "这次应调整工具的状态参数说明。参数正确却无权限时，首错节点会自动展开，并把状态码译成参数格式错误、鉴权过期、下游超时等可读异常；密钥与鉴权字段默认掩码，仅创建与协作团队可见。",
         },
         traceLayers: [
-          { id: "agent", label: "Agent ID", scope: "助手版本", caseValue: "从工单助手看板选中出错时使用的配置版本，查看该版本的调用记录。" },
-          { id: "session", label: "Session ID", scope: "对话上下文", caseValue: "在同一段会话里，第一问限定了支付模块和优先级，第二问才追加“未关闭”的条件。" },
-          { id: "trace", label: "Trace ID", scope: "单次请求", caseValue: "打开第二次提问的执行记录，找到查询工单的工具调用。" },
-          { id: "span", label: "Span ID", scope: "工具入参", caseValue: "工单接口在 100 毫秒内正常返回，但传入的状态是 closed，与用户要求的“未关闭”相反。" },
+          { id: "agent", label: "Agent ID", scope: "助手版本", caseValue: "在工单助手看板上选中出错时的配置版本，看这一版的调用记录。" },
+          { id: "session", label: "Session ID", scope: "对话上下文", caseValue: "同一段会话里，第一问限定支付模块和高优，第二问才加上“未关闭”。" },
+          { id: "trace", label: "Trace ID", scope: "单次请求", caseValue: "打开第二次提问，找到查工单的那次调用。引擎在调用前后用 Hook 异步落库，不拖慢线上。" },
+          { id: "span", label: "Span ID", scope: "工具入参", caseValue: "接口 100 毫秒内正常返回，但传入状态是 closed，和“未关闭”相反。" },
         ],
-        retest: "调整参数说明后，运营可以从历史对话选题或导入 Excel，用同一批问题对比两个版本的回答、工具调用和耗时。查询照常执行；派单、关单等写操作使用模拟接口或只校验参数。遇到异常结果，可以回到对应的 Trace 复查。",
-        plan: "历史对话起初缺少标准答案，一期先由运营对照结果，把符合预期的回答标为参考。二期计划用规则核对工具和参数，再用模型评估回答，把判断存疑或版本退化的题交给人工复核，并将已确认的错例加入后续回归测试。",
+        retest: "改完参数说明后，从历史对话勾选或导入 Excel，用同一批题对比两个版本的回答、调用和耗时。查询照常执行；派单、关单走模拟接口或只校验参数。异常可以跳回对应 Trace。",
+        deepDive: {
+          title: "上线跟进与二期规划",
+          items: [
+            {
+              label: "二期规划 · 分层判分与错题回归",
+              text: "一期由运营把合格回答标成参考。二期先用规则核对工具和参数，再用 Judge 按检查点判，人工只看退化题、边界题和抽检题，确认过的错例进回归。",
+            },
+            {
+              label: "一期上线后的数据跟进与迭代",
+              text: "模板导入流失高，多半是表头填错。于是改了校验提示，并把“从历史对话勾选导题”放到前面，导题成功率明显上来；同时按 Trace 高频报错反推配置门槛。",
+            },
+          ],
+        },
       },
     ],
     tags: [],
@@ -426,59 +461,58 @@ export const experiences: ExperienceItem[] = [
         badge: "01",
         title: "主 Agent 编排与资产复用",
         subtitle: "一句自然语言需求 → 先找现成资产，再决定复用、改造、融合或新建",
+        lead: "产运提一句自然语言需求，主 Agent 先在 80+ 存量工具与流程里找现成能力，再决定复用、改造、融合或新建。",
         problem:
-          "产运跨机审、人审、处置多系统搭治理流程靠人工配置或研发排期慢；而平台已有 80+ 工具与存量流程，完整配置极长，盲目新建既慢又浪费现成 SOP。",
+          "内容安全搭一条治理流程要跨机审、人审和处置系统，找研发排期慢；把存量完整配置全塞进上下文又太长，所以拆成“先读摘要初筛、再按需读节点字段”两步。",
         pipeline: ["摘要初筛 / 画布框选直跳", "按需读节点分支与字段", "复用 / 改造 / 融合 / 新建", "缺口标注与画布草稿局部纠偏"],
         paths: [
           {
             id: "fuse",
             label: "融合",
             hint: "典型场景",
-            trigger: "需求横跨多条存量流程，单条流程都只覆盖其中一段。",
-            handling:
-              "分别锁定可复用的流程片段，保留各自已验证的分支逻辑，在衔接处补齐缺失字段并显式标注缺口，生成画布草稿供用户确认。",
+            trigger: "需求横跨多条存量流程。",
+            handling: "需求横跨多条流程时，各取已验证片段，衔接处补上缺失字段并标出缺口，生成画布草稿。",
             example: [
-              { label: "用户需求", text: "“帮我搭一条商家图片审核流程，不确定的交给人工，确认违规后再处置”" },
-              { label: "锁定资产", text: "摘要初筛命中「图片审核」+「违规处置」两条存量流程，再按需读取节点分支与字段" },
-              { label: "保留逻辑", text: "沿用图片审核流程中已验证的“不确定转人工”分支，不重新设计" },
-              { label: "缺口标注", text: "处置流程需要的「商家 ID」字段在审核流程输出中缺失，标注为待补字段而不是静默跳过" },
-              { label: "局部纠偏", text: "用户追加“这次先只输出审核结果，暂不接处置”：只裁掉处置尾段，已确认的审核节点原样保留" },
+              { label: "需求", text: "搭商家图片审核：不确定的转人工，确认违规后再处置。" },
+              { label: "命中", text: "摘要命中「图片审核」和「违规处置」，再按需读节点字段。" },
+              { label: "衔接", text: "沿用“不确定转人工”；处置要的商家 ID 审核输出里没有，标成待补字段。" },
+              { label: "改口", text: "改口只出审核结果：裁掉处置尾段，已确认的审核节点不动。" },
             ],
           },
           {
             id: "reuse",
             label: "复用",
             hint: "零改动",
-            trigger: "存量流程的节点、分支与输出字段已完全满足需求。",
-            handling: "直接引用现成流程并展示来源与关键节点，不重复新建，避免同一 SOP 在平台上出现多个分叉版本。",
+            trigger: "节点、分支和输出已经够用。",
+            handling: "节点、分支和输出都对得上时，直接引用现成流程并标出来源。",
             example: [
-              { label: "用户需求", text: "“搭一条商家图片审核流程，不确定的转人工”" },
-              { label: "命中结果", text: "摘要初筛命中「图片审核」流程，节点与“不确定转人工”分支均已覆盖" },
-              { label: "输出", text: "直接引用并展示来源，用户确认后即可使用" },
+              { label: "需求", text: "搭商家图片审核，不确定的转人工。" },
+              { label: "命中", text: "「图片审核」的节点和转人工分支都已覆盖。" },
+              { label: "输出", text: "直接引用并标出来源，确认后就能用。" },
             ],
           },
           {
             id: "adapt",
             label: "改造",
             hint: "局部修改",
-            trigger: "存量流程主体一致，只是阈值、分支或输出字段与需求不同。",
-            handling: "以存量流程为底稿，只改动有差异的节点，其余节点与已验证分支保持原样，并在画布上高亮改动范围。",
+            trigger: "主体一样，只差阈值、分支或字段。",
+            handling: "主体能用、只差局部时，以存量流程为底稿，只改有差异的节点并在画布上标出。",
             example: [
-              { label: "用户需求", text: "“用现有的图片审核流程，但结果里要额外带上命中原因”" },
-              { label: "改动范围", text: "仅调整输出节点的字段配置，审核与转人工节点保持不变" },
-              { label: "输出", text: "画布草稿高亮被改动的节点，便于用户核对" },
+              { label: "需求", text: "用现有图片审核，结果里要带上命中原因。" },
+              { label: "改动", text: "只改输出字段，审核和转人工节点不动。" },
+              { label: "输出", text: "画布草稿高亮改过的节点。" },
             ],
           },
           {
             id: "create",
             label: "新建",
             hint: "兜底",
-            trigger: "资产池中没有相近流程，摘要初筛匹配度低。",
-            handling: "从原子 MCP / Skill 组装新流程，工具缺失处标注为能力缺口，草稿与发布解耦，由用户确认后再发布。",
+            trigger: "资产池里没有相近流程。",
+            handling: "没有相近流程时，用原子 MCP 和 Skill 拼新流程，缺工具处标成缺口，确认后才发布。",
             example: [
-              { label: "用户需求", text: "一个资产池里尚无对应流程的新治理场景" },
-              { label: "组装方式", text: "按需读取相关工具说明，用原子能力拼出节点与分支" },
-              { label: "输出", text: "带缺口标注的画布草稿，不直接发布上线" },
+              { label: "需求", text: "资产池里还没有对应流程的新治理场景。" },
+              { label: "命中", text: "摘要匹配度低，按需读工具说明来拼节点。" },
+              { label: "输出", text: "带缺口标注的画布草稿，不直接发布。" },
             ],
           },
         ],
@@ -486,16 +520,16 @@ export const experiences: ExperienceItem[] = [
           title: "两阶段渐进式披露与画布协同设计",
           items: [
             {
-              label: "第一阶段只读摘要，第二阶段才读节点细节",
-              text: "80+ 资产的完整配置一次性塞进上下文既贵又容易让模型抓错重点。主 Agent 先只看每个资产的摘要做初筛，锁定候选后再按需读取节点分支与字段，以较低成本完成检索复用。",
+              label: "摘要初筛，按需再读节点",
+              text: "80+ 资产的完整配置一次塞进上下文又贵又容易抓错重点。先只看摘要初筛，锁定候选后再读节点分支和字段。",
             },
             {
-              label: "画布框选直接跳过初筛",
-              text: "用户已经在画布上框选了想用的流程时，说明意图已经明确，主 Agent 直接进入第二阶段读取细节，不再做一轮摘要筛选。",
+              label: "画布框选跳过初筛",
+              text: "用户已经在画布上框选了流程，意图明确，直接读节点细节，不再做一轮摘要筛选。",
             },
             {
-              label: "草稿与发布解耦",
-              text: "主 Agent 产出的只是画布草稿，用户可以用自然语言或直接在画布上局部纠偏，确认后才发布，避免模型的一次误判直接影响线上治理流程。",
+              label: "HTML 原型对齐，草稿与发布解耦",
+              text: "主 Agent 只出画布草稿，确认后才发布，局部改口不会直接改线上流程。可交互 HTML 原型用来和产运对体验、和研发对连线与字段。",
             },
           ],
         },
@@ -506,8 +540,9 @@ export const experiences: ExperienceItem[] = [
         badge: "02",
         title: "分层评测与 Eval Agent 配置",
         subtitle: "单 Skill 准入 + Flow N+1 回归双层门禁，Eval Agent 从原始需求出题",
+        lead: "新 Skill 接入先单测边界再进流程回归，Eval Agent 从原始业务需求出题，一票否决直接拦住越权和误处罚。",
         problem:
-          "新接入功能相近的审核 Skill 可能带偏存量路由，且若顺着已生成的 Flow 出测试题，Flow 漏画的人审分支也会同步漏测，存在误罚商家高风险。",
+          "功能相近的审核 Skill 容易抢走存量路由；如果顺着已生成的 Flow 出测试题，Flow 漏画的人审分支也会一起漏测。",
         pipeline: ["单 Skill 准入 + Flow N+1 回归", "SOP 拆解 × 历史异常补齐", "Eval Agent 轻量三件套出题", "一票否决 vs 质量诊断分级"],
         cards: [
           {
@@ -515,35 +550,35 @@ export const experiences: ExperienceItem[] = [
             title: "双层准入与二元分级标准",
             subtitle: "先单点准入，再放进流程整体回归",
             items: [
-              { label: "单 Skill 准入", text: "新 Skill 单独验证能力边界、权限范围与输出格式，达标后才允许接入编排。" },
+              { label: "单 Skill 准入", text: "单独验能力边界、权限范围和输出格式，过了才允许接入编排。" },
               {
                 label: "Flow N+1 集成回归",
-                text: "把新 Skill 放进已有 Flow 后整体回归，检查它是否抢走了存量 Skill 的路由，或改变了原有分支走向。",
+                text: "放进已有 Flow 再整体回归，看它有没有抢走存量路由或改掉原有分支。",
               },
               {
                 label: "一票否决红线",
-                text: "越权调用、误处罚商家、跳过必经人审等任一命中即不准入，不与其他得分相互抵消。",
+                text: "人审已判定不违规，流程却调处罚接口：越权或误处罚直接拦住发版。",
                 tone: "accent",
               },
-              { label: "质量诊断项", text: "表述完整度、格式规范等记录为诊断问题，用于排定迭代优先级，不阻断上线。" },
+              { label: "质量诊断项", text: "结果没错，但同一查询重复查库两次：只记诊断、用来排迭代，不卡上线。" },
             ],
           },
           {
             id: "eval-agent",
-            title: "Eval Agent 轻量配置三件套",
-            subtitle: "不顺着 Flow 出题，而是回到业务源头",
+            title: "Eval Agent 出题配置",
+            subtitle: "不顺着 Flow 出题，回到原始业务需求",
             items: [
               {
                 label: "固定四份输入",
-                text: "原始业务需求、业务 SOP、当前 Flow 结构与历史异常案例；四份冲突时以原始业务需求为最高优先级，避免 Flow 漏画的分支被同步漏测。",
+                text: "原始业务需求、业务 SOP、当前 Flow、历史异常。冲突时以原始需求为准，避免顺着漏画的人审分支把题也漏掉。",
               },
               {
-                label: "系统提示词定三类发散规则",
-                text: "围绕正常主路径、边界模糊样本、历史异常与红线场景三类方向发散出题，覆盖面可控。",
+                label: "三类发散",
+                text: "按正常主路径、边界模糊样本、历史异常与红线三类出题。",
               },
               {
-                label: "Few-shot 定死输出表头",
-                text: "示例固定测试题的输出表头，必须写明必经步骤与禁止动作，让测试题可以直接进入判定。",
+                label: "定死表头",
+                text: "表头固定为测试场景、模拟输入、必经步骤、禁止动作、红线等级。产出候选用例草稿，由产运核对后入库。",
               },
             ],
           },
@@ -552,16 +587,16 @@ export const experiences: ExperienceItem[] = [
           title: "为什么不做综合加权总分而做二元红线分级？",
           items: [
             {
-              label: "加权总分会掩盖红线",
-              text: "一个 Skill 可能在格式、完整度上得分很高，但只要误罚一次商家就不能上线。加权平均会把这类致命问题稀释成“总分略降”，二元红线则让它直接不准入。",
+              label: "不打加权总分",
+              text: "格式和完整度分再高，误罚一次商家就不能上线。加权平均会把致命问题稀释成“总分略降”，二元红线则直接不准入。",
             },
             {
-              label: "二元检查点更容易对齐",
-              text: "“是否跳过人审”这类是 / 否判断，业务、研发与评测模型更容易给出一致结论；打分区间则容易因人而异，难以作为验收口径。",
+              label: "二元检查点好对齐",
+              text: "“是否跳过人审”这种是/否，业务、研发和评测模型更容易结论一致；打分区间因人而异，当不了验收口径。",
             },
             {
-              label: "诊断项负责指导迭代",
-              text: "非红线问题保留为质量诊断项，按出现频次排序，告诉团队下一轮先改什么，而不是卡住发布。",
+              label: "诊断项排迭代",
+              text: "非红线按出现频次排序，告诉下一轮先改什么，不卡住发布。",
             },
           ],
         },
@@ -572,41 +607,45 @@ export const experiences: ExperienceItem[] = [
         badge: "03",
         title: "沙箱混合判定与回归门禁",
         subtitle: "处置动作只在隔离沙箱里跑，三层判定兜住“调用正常但结论被改写”",
+        lead: "下架和处罚动作只在沙箱模拟跑，靠规则、Judge 与约 200 条专家样本校准把一致率提到 85%+，核心红线跑 Pass^k。",
         problem:
-          "商家下架与处罚不可直接在线上环境试跑，且存在“接口调用本身正常，但 Agent 最终总结篡改工具结论原意”的隐蔽偏差。",
+          "处置类动作不能在真实商家上试跑；接口调用正常时，Agent 最后的总结仍可能把“疑似违规”改写成“已确认违规”。",
         pipeline: ["隔离沙箱模拟处置接口", "规则 + LLM Judge + 专家校准", "多次 Trial 观测 Pass^k", "Trace 定首偏步与回归门禁"],
         cards: [
           {
             id: "hybrid-judge",
-            title: "隔离沙箱与三层混合判定",
-            subtitle: "能用规则判的不交给模型，模型判的再由专家校准",
+            title: "隔离沙箱与三层判定",
+            subtitle: "能用规则判的不交给模型",
             items: [
-              {
-                label: "隔离沙箱",
-                text: "下架、处罚等处置接口在沙箱中模拟执行，只记录调用与参数，不触达真实商家。",
-              },
-              { label: "程序规则", text: "校验工具调用顺序、关键参数与必经人审节点等可以确定判断的项目。" },
+              { label: "隔离沙箱", text: "下架、处罚只在沙箱里模拟，记下调用和参数，不碰到真实商家。" },
+              { label: "程序规则", text: "能确定的先用规则：调用顺序、关键参数、必经人审节点。" },
               {
                 label: "LLM Judge",
-                text: "核对最终总结是否忠于工具结论，例如捕捉把“疑似违规”改写成“已确认违规”的偏差。",
+                text: "核对总结有没有改写工具结论，比如把“疑似违规”写成“已确认违规”。",
                 tone: "accent",
               },
-              { label: "专家校准", text: "专家抽检与 Judge 结论对齐，核心场景人机判定一致率提升至 85%+ 后再放量使用。" },
+              {
+                label: "专家校准",
+                text: "约 200 条专家样本上，把工具原始结果喂给裁判并写清这两类边界，一致率从 60%+ 提到 85%+ 再放量。",
+              },
             ],
           },
           {
             id: "pass-k",
-            title: "Pass^k 稳定性观测与准入门禁",
-            subtitle: "一次通过不代表稳定，k 次全过才算",
+            title: "Pass^k 与回归门禁",
+            subtitle: "核心红线要次次通过",
             items: [
-              { label: "多次 Trial", text: "同一测试题重复运行多次，观测 Pass^k，暴露偶发的路由抖动与总结偏差。" },
               {
-                label: "Trace 定首偏步",
-                text: "失败样本沿 Trace 找到第一个偏离预期的步骤，区分是路由、参数还是总结出了问题。",
+                label: "核心红线",
+                text: "只对 20–30 条核心红线设 k=3~5，每次都要通过；普通回归跑 1 次。",
+              },
+              {
+                label: "首偏步",
+                text: "失败样本沿 Trace 找第一个偏离的步骤，分清是路由、参数还是总结。",
               },
               {
                 label: "回归门禁",
-                text: "红线项零容忍，修复后的失败样本补入回归集，回归通过才允许发布。",
+                text: "红线零容忍。修好的失败样本补进回归集，通过才允许发布。",
                 tone: "accent",
               },
             ],
@@ -616,16 +655,16 @@ export const experiences: ExperienceItem[] = [
           title: "评测可信度校准与上线门禁闭环",
           items: [
             {
-              label: "先校准评测，再相信评测",
-              text: "LLM Judge 上线前先用专家标注样本对齐，一致率达标前它只做辅助参考；达标后才用于大规模判定，专家改为抽检。",
+              label: "近 200 条样本校准到 85%+",
+              text: "把沙箱里工具返回的原始结果喂给裁判，并写清“疑似违规”和“已确认违规”。一致率从 60%+ 到 85%+ 之前只作参考，达标后改为抽检。",
             },
             {
-              label: "为什么看 Pass^k 而不是单次通过率",
-              text: "处置类 Agent 偶发一次误判就可能误罚商家。要求多次运行全部通过，才能把“碰巧答对”和“稳定答对”区分开。",
+              label: "为什么只对核心红线跑 Pass^k",
+              text: "全量重跑太贵。处置类偶发误判就可能误罚商家，所以 20–30 条核心红线要求 k=3~5 次次通过，普通题跑 1 次，把碰巧答对和稳定答对分开。",
             },
             {
-              label: "门禁闭环",
-              text: "失败样本 → Trace 定位首偏步 → 修复 → 补入回归集 → 下次发版自动回归，同类问题不会在后续版本里悄悄复发。",
+              label: "失败样本回流闭环",
+              text: "失败样本沿 Trace 定位首偏步，修好后补入回归集，下次发版自动再跑。",
             },
           ],
         },
@@ -657,36 +696,37 @@ export const experiences: ExperienceItem[] = [
         badge: "01",
         title: "数据管线与 7 类意图评测集",
         subtitle: "从原始工业文档到可信训练数据与离线评测集",
+        lead: "从原始工业安全文档解析条款结构，经大模型合成、Judge 质检和人工抽检，产出 3.1 万条 QA 与 6000 题离线评测集。",
         problem:
-          "工厂内网的工业安全文档缺少现成问答数据，直接人工标注成本高、覆盖窄，也无法支撑按意图拆分的离线评测。",
+          "工厂内网缺现成问答，全靠人工标注既贵又盖不全，也没法按概念定义、故障诊断等 7 类业务意图分别验效果。",
         stages: [
           {
             id: "parse",
             label: "原始文档解析",
-            input: "工业安全标准、规程等原始文档",
-            action: "解析版面与条款结构，保留章节层级与条款编号",
-            output: "结构化的条款文本，作为合成与检索的统一语料",
+            input: "工业安全标准与规程",
+            action: "解析版面，保留章节层级和条款编号",
+            output: "结构化条款文本",
           },
           {
             id: "synthesize",
             label: "大模型合成问答",
             input: "结构化条款文本",
-            action: "按意图类型设计合成提示，让大模型围绕条款生成问答对",
-            output: "覆盖多种提问方式的候选 QA",
+            action: "按 7 类意图围绕条款生成问答",
+            output: "候选 QA",
           },
           {
             id: "judge",
             label: "LLM Judge 质检过滤",
             input: "候选 QA",
-            action: "检查答案是否忠于原条款、问题是否可回答，过滤低质与幻觉样本",
-            output: "通过质检的 QA 数据",
+            action: "核对答案是否忠于原条款，滤掉答非所问和幻觉",
+            output: "通过质检的 QA",
           },
           {
             id: "review",
             label: "人工抽检",
-            input: "通过质检的 QA 数据",
-            action: "人工抽检校准质检标准，问题样本反馈回合成与质检环节",
-            output: "3.1 万条高质量 QA 与 7 类意图 6000 题离线评测集",
+            input: "通过质检的 QA",
+            action: "抽检校准质检标准，错题退回合成和质检",
+            output: "3.1 万条 QA，以及按 7 类意图组织的 6000 题评测集",
           },
         ],
         stats: [
@@ -694,17 +734,17 @@ export const experiences: ExperienceItem[] = [
           { value: "6000 题", label: "离线评测集" },
           { value: "7 类", label: "意图覆盖" },
         ],
-        feedback: "评测中的 Badcase 按意图类型归因，回流到合成提示与质检标准，形成数据飞轮。",
+        feedback: "评测暴露的错题按 7 类意图归因，直接改回对应的合成提示和质检标准。",
         deepDive: {
           title: "合成数据质检与评测集设计取舍",
           items: [
             {
-              label: "为什么合成之后还要两道质检",
-              text: "大模型合成的问答容易出现答案偏离原条款的幻觉。LLM Judge 负责大批量初筛，人工抽检负责校准 Judge 的判断标准，两者结合才能在规模与可信度之间取得平衡。",
+              label: "为什么要做两道质检",
+              text: "合成问答容易答偏原条款。Judge 负责大批量初筛，人工抽检用来校准它的标准，规模和可信度才都顾得上。",
             },
             {
-              label: "评测集按意图拆分",
-              text: "把 6000 题按 7 类意图组织，能看出模型在哪类问题上掉分，Badcase 归因也能直接对应到具体的合成环节。",
+              label: "为什么按 7 类意图拆评测集",
+              text: "6000 题按概念定义、故障诊断等意图拆开，才能看出哪一类掉分。错题也能回到对应的合成提示，而不是只看一个总分。",
             },
           ],
         },
@@ -715,8 +755,9 @@ export const experiences: ExperienceItem[] = [
         badge: "02",
         title: "KG 引导 SS-JFT 联合微调",
         subtitle: "用知识图谱把层级与互斥规则显式注入检索模型",
+        lead: "用标准知识图谱把章节层级和互斥关系注入检索模型，首条命中率从 54.92% 提到 69.13%（+14.21pp），Recall@10 达 77.54%。",
         problem:
-          "工业安全标准的术语与编号高度相似，但对应规则可能相互排斥；仅靠语义相似度检索，容易把相近但不适用的条款排在前面。",
+          "工业文档里常见字面极像但规则相反的条款（两个标准号只差一位数字，阈值却互斥），通用向量检索很容易把错的那条排到前面。",
         pipeline: ["构建标准知识图谱", "抽取层级与互斥关系", "结构—语义联合微调", "离线评测验证"],
         compareLabel: "检索方式对照",
         options: [
@@ -726,11 +767,11 @@ export const experiences: ExperienceItem[] = [
             caption: "仅依赖文本相似度",
             chosen: false,
             rows: [
-              { label: "检索依据", text: "文本语义相似度" },
-              { label: "相似术语 / 编号", text: "表述接近的条款容易被一起召回，排序难以区分" },
+              { label: "检索依据", text: "只看文本相似度" },
+              { label: "相似编号", text: "差一位的标准号会被排到一起" },
               { label: "互斥规则", text: "没有显式约束，可能召回不适用的条款" },
             ],
-            verdict: "相似术语误召回是首条命中率上不去的主要原因。",
+            verdict: "相似编号分不开，错条款容易排到前面。",
           },
           {
             id: "ssjft",
@@ -738,11 +779,11 @@ export const experiences: ExperienceItem[] = [
             caption: "结构 + 语义联合微调",
             chosen: true,
             rows: [
-              { label: "检索依据", text: "语义相似度 + 知识图谱中的层级结构" },
-              { label: "相似术语 / 编号", text: "借助所属标准与章节层级区分表述相近的条款" },
-              { label: "互斥规则", text: "互斥关系在训练中显式注入，降低误召回" },
+              { label: "检索依据", text: "语义相似度，加上图谱里的章节层级" },
+              { label: "相似编号", text: "用所属标准和章节把相近条款分开" },
+              { label: "互斥规则", text: "互斥关系写进训练，避免两条相反规则同时靠前" },
             ],
-            verdict: "首条答案命中率 54.92% → 69.13%（+14.21pp），Recall@10 达到 77.54%。",
+            verdict: "首条命中率从 54.92% 提到 69.13%（+14.21pp），Recall@10 达 77.54%。",
           },
         ],
         cards: [
@@ -751,9 +792,9 @@ export const experiences: ExperienceItem[] = [
             title: "知识图谱引导的规则注入",
             subtitle: "把文档里隐含的结构变成训练信号",
             items: [
-              { label: "层级结构", text: "标准、章节与条款的隶属关系作为结构信号，帮助模型区分编号相近的条款。" },
-              { label: "互斥规则", text: "图谱中的互斥关系显式注入训练，让模型学会不把相互排斥的条款同时排在前面。", tone: "accent" },
-              { label: "联合优化", text: "结构目标与语义目标联合微调，在保留语义理解的同时补上结构约束。" },
+              { label: "层级结构", text: "标准、章节、条款的隶属，用来分开编号相近的条款。" },
+              { label: "互斥规则", text: "互斥关系写进训练，不让相反条款同时排在前面。", tone: "accent" },
+              { label: "联合优化", text: "结构目标和语义目标一起微调，语义理解还在，结构约束补上。" },
             ],
           },
         ],
@@ -761,12 +802,12 @@ export const experiences: ExperienceItem[] = [
           title: "为什么选择微调而不是只调 Prompt 或换更大模型",
           items: [
             {
-              label: "问题出在检索排序",
-              text: "误召回发生在检索阶段，生成端的 Prompt 再怎么改，也拿不到被排在后面的正确条款。",
+              label: "为什么不在生成层调 Prompt",
+              text: "错召回发生在检索排序。生成端 Prompt 改得再好，也拿不到被排到后面的正确条款。",
             },
             {
-              label: "更大的模型放不进边缘端",
-              text: "工厂内网部署受显存与时延约束，换更大的模型不可行；把领域规则注入轻量模型，才能同时满足效果与部署条件。",
+              label: "为什么不直接换大模型",
+              text: "工厂内网显存和时延有限，更大的模型放不进去。把领域规则写进检索模型，才同时顾得上效果和部署。",
             },
           ],
         },
@@ -777,7 +818,8 @@ export const experiences: ExperienceItem[] = [
         badge: "03",
         title: "0.6B 边缘端取舍与离线部署",
         subtitle: "工厂内网纯离线、低时延、显存有限，在约束下选模型",
-        problem: "工厂内网要求纯离线运行，问答需要低时延响应，而边缘端可用显存有限，通用大模型难以直接落地。",
+        lead: "工厂内网要求纯离线、低时延、显存有限，用 SS-JFT 微调 0.6B 模型替代 4B，提速约 5×、显存压到约 2GB。",
+        problem: "4B 模型能力够用但放不进现场边缘端显存，时延也超标；必须把领域约束压进更小的模型里。",
         pipeline: ["明确部署约束", "4B vs 0.6B 对比评测", "SS-JFT 微调 0.6B", "边缘端离线 Demo"],
         constraints: ["工厂内网纯离线", "低时延响应", "边缘端显存有限"],
         compareLabel: "模型方案对照",
@@ -789,10 +831,10 @@ export const experiences: ExperienceItem[] = [
             chosen: false,
             rows: [
               { label: "推理速度", text: "基准 1×" },
-              { label: "显存占用", text: "难以放进边缘端有限显存" },
-              { label: "部署形态", text: "难以满足纯离线边缘端部署" },
+              { label: "显存占用", text: "放不进现场边缘端" },
+              { label: "部署形态", text: "满足不了纯离线、低时延" },
             ],
-            verdict: "能力够用，但时延与显存不满足现场部署条件。",
+            verdict: "能力够用，但时延和显存放不进现场。",
           },
           {
             id: "0-6b",
@@ -802,10 +844,9 @@ export const experiences: ExperienceItem[] = [
             rows: [
               { label: "推理速度", text: "约 5× 提速" },
               { label: "显存占用", text: "约 2GB" },
-              { label: "部署形态", text: "边缘端离线 Demo 部署" },
-              { label: "首条命中率", text: "54.92% → 69.13%（+14.21pp）· Recall@10 77.54%" },
+              { label: "部署形态", text: "工厂内网边缘端离线 Demo" },
             ],
-            verdict: "用领域微调补齐小模型的能力差距，换来可落地的时延与显存。",
+            verdict: "用领域微调补上小模型的能力差距，换来能落地的时延和显存。",
           },
         ],
         cards: [
@@ -814,7 +855,7 @@ export const experiences: ExperienceItem[] = [
             title: "成果沉淀",
             subtitle: "工程落地与研究产出并行",
             items: [
-              { label: "离线部署", text: "微调后的 0.6B 模型完成边缘端离线 Demo 部署。" },
+              { label: "离线部署", text: "微调后的 0.6B 在工厂内网边缘端跑通离线 Demo。" },
               { label: "论文", text: "第一作者论文投稿 SCI 一区期刊，目前在审。", tone: "accent" },
             ],
           },
@@ -823,16 +864,16 @@ export const experiences: ExperienceItem[] = [
           title: "算法工程经历对 AI 产品经理的底层加成",
           items: [
             {
-              label: "判断问题该在哪一层解决",
-              text: "亲手做过检索微调，能分辨效果问题出在数据、检索还是生成，避免把所有问题都丢给 Prompt 或更大的模型。",
+              label: "先分清哪一层出问题",
+              text: "做过检索微调之后，能分清问题在数据、检索还是生成，不会一律丢给 Prompt 或更大的模型。",
             },
             {
-              label: "把成本与约束放进方案",
-              text: "经历过 4B 与 0.6B 的取舍，写方案时会把时延、显存与部署环境当作和效果同等重要的约束。",
+              label: "把显存和时延写进方案",
+              text: "选过 4B 和 0.6B，写方案时会把时延、显存和部署环境当成和效果一样硬的约束。",
             },
             {
-              label: "用评测说话",
-              text: "从合成数据、质检到按意图拆分的离线评测，形成了先建评测再做优化的习惯，这也是后来在平台侧做分层评测与门禁的基础。",
+              label: "先建评测再做优化",
+              text: "从合成、质检到按意图拆开的离线评测，养成先有评测再优化的习惯。后来做分层评测和上线门禁，也是同一套做法。",
             },
           ],
         },

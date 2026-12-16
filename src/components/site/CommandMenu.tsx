@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Bot,
   Briefcase,
+  Compass,
   FileText,
   FolderKanban,
   LayoutGrid,
@@ -27,6 +28,7 @@ const navIcons: Record<(typeof navItems)[number]["href"], LucideIcon> = {
   "/#overview": LayoutGrid,
   "/#experience": Briefcase,
   "/#projects": FolderKanban,
+  "/#extensions": Compass,
   "/cv": FileText,
 };
 
@@ -59,8 +61,31 @@ export function CommandMenu() {
     setCommandOpen(false);
     if (href.startsWith("/#") && window.location.pathname === "/") {
       const id = href.slice(2);
-      document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-      window.history.pushState(null, "", href);
+      const behavior = reduce ? "instant" : "smooth";
+      if (id === "overview") {
+        window.scrollTo({ top: 0, behavior });
+      } else {
+        const element = document.getElementById(id);
+        if (element) {
+          const topOffset = window.innerWidth >= 640 ? 88 : 16;
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const targetY = Math.max(
+            0,
+            Math.min(
+              maxScroll,
+              Math.round(element.getBoundingClientRect().top + window.scrollY - topOffset),
+            ),
+          );
+          window.scrollTo({ top: targetY, behavior });
+        }
+      }
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}`,
+        );
+      }
       return;
     }
     router.push(href);
@@ -160,7 +185,7 @@ export function CommandMenu() {
                   <Command.Item
                     value="打开 AI 简历分身 预览"
                     className={itemClass}
-                    onSelect={openAi}
+                    onSelect={() => openAi()}
                   >
                     <Bot className="size-4 text-muted" />
                     打开 AI 简历分身

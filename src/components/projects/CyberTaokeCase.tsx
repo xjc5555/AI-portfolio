@@ -1,5 +1,5 @@
 import type { Project } from "@/lib/projects";
-import { ProductCase, type Scene } from "./ProductCase";
+import { ProductCase, type NextProject, type Scene } from "./ProductCase";
 
 const scenes: Scene[] = [
   {
@@ -58,6 +58,21 @@ const scenes: Scene[] = [
   },
 ];
 
-export function CyberTaokeCase({ project }: { project: Project }) {
-  return <ProductCase project={project} scenes={scenes} coverAlt="赛博淘客首页的商品输入区与热门搜索" />;
+const overview: [string, string][] = [
+  ["场景与痛点", "二手商品跨平台报价差上千元，单一均价会掩盖高低价分布与小样本平台均价失真（几条极低价拉低均值）。"],
+  ["核心思路与取舍", "先看全市场价格分档分布，再同行对比各平台均价与样本量，最后把购买建议拆成“什么时候买、去哪看、交易前查什么”三个问题。"],
+  ["AI 与交互边界", "助手聚合价格分布、趋势折线与核对清单辅助筛选，但不替代具体商品页的成色、维修记录与卖家信用人工核实；当前趋势分析区保留留白而不编造降价预测。"],
+  ["当前状态", "前端交互原型（使用内置模拟数据展示完整查询、对比与跳转路径，不代表实时市场行情）；走向真实行情需解决多平台非标成色对齐与异常低价引流去噪。"],
+];
+
+export function CyberTaokeCase({ project, nextProject }: { project: Project; nextProject?: NextProject }) {
+  return (
+    <ProductCase
+      project={project}
+      scenes={scenes}
+      coverAlt="赛博淘客首页的商品输入区与热门搜索"
+      overview={overview}
+      nextProject={nextProject}
+    />
+  );
 }

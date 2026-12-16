@@ -19,7 +19,7 @@ import { CvToolbar } from "@/components/cv/CvToolbar";
 import { useSiteUi } from "@/components/site/UiProvider";
 import { copyText } from "@/components/ui/copy-button";
 import { cn } from "@/lib/utils";
-import { RESUME_PDF_URL, warmResumePdf } from "@/lib/warm-resume";
+import { RESUME_PDF_URL, supportsPdfEmbed, warmResumePdf } from "@/lib/warm-resume";
 import resumePreview from "../../../public/resume/xujiacong-ai-pm-resume-preview.jpg";
 
 export { RESUME_PDF_URL };
@@ -62,17 +62,20 @@ export function PdfResumeViewer() {
   const [zoom, setZoom] = useState<number>(DEFAULT_ZOOM);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [iframeLoaded, setIframeLoaded] = useState(false);
-  const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
+  const [canEmbedPdf, setCanEmbedPdf] = useState<boolean | null>(null);
   const [copiedField, setCopiedField] = useState<ContactField | null>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 640px)");
-    const sync = () => setIsDesktop(mq.matches);
+    const widthMq = window.matchMedia("(min-width: 1024px)");
+    const pointerMq = window.matchMedia("(pointer: coarse)");
+    const sync = () => setCanEmbedPdf(supportsPdfEmbed());
     const rafId = window.requestAnimationFrame(sync);
-    mq.addEventListener("change", sync);
+    widthMq.addEventListener("change", sync);
+    pointerMq.addEventListener("change", sync);
     return () => {
       window.cancelAnimationFrame(rafId);
-      mq.removeEventListener("change", sync);
+      widthMq.removeEventListener("change", sync);
+      pointerMq.removeEventListener("change", sync);
     };
   }, []);
 
@@ -140,7 +143,7 @@ export function PdfResumeViewer() {
   }
 
   function handlePrint() {
-    if (window.innerWidth < 640) {
+    if (!canEmbedPdf) {
       window.open(RESUME_PDF_URL, "_blank", "noopener,noreferrer");
       toast.info("已在新窗口打开原版 PDF，可直接触发浏览器打印");
       return;
@@ -183,7 +186,7 @@ export function PdfResumeViewer() {
       <div
         className={
           isFullscreen
-            ? "fixed inset-0 z-50 flex min-w-0 flex-col bg-black/75 p-4 backdrop-blur-md sm:p-6"
+            ? "fixed inset-0 z-[60] flex min-w-0 flex-col bg-black/75 p-4 backdrop-blur-md sm:p-6"
             : "flex min-w-0 flex-col"
         }
         onClick={isFullscreen ? exitIfBackdrop : undefined}
@@ -237,7 +240,7 @@ export function PdfResumeViewer() {
                     ? "w-[calc(min(960px,100cqi)*var(--pdf-zoom,1))]"
                     : "w-[calc(min(860px,100cqi)*var(--pdf-zoom,1))]",
                 )}
-                aria-busy={isDesktop ? !iframeLoaded : false}
+                aria-busy={canEmbedPdf ? !iframeLoaded : false}
               >
                 <Image
                   src={resumePreview}
@@ -248,14 +251,14 @@ export function PdfResumeViewer() {
                   sizes="(max-width: 640px) 100vw, 860px"
                   className="block bg-white object-contain select-none"
                 />
-                {isDesktop ? (
+                {canEmbedPdf ? (
                   <iframe
                     ref={iframeRef}
                     title="徐佳聪 AI 产品经理在线简历 PDF"
                     src={`${RESUME_PDF_URL}#toolbar=0&navpanes=0&view=FitH`}
                     onLoad={() => setIframeLoaded(true)}
                     className={cn(
-                      "relative z-10 hidden h-full w-full border-0 bg-white transition-opacity duration-200 sm:block",
+                      "relative z-10 hidden h-full w-full border-0 bg-white transition-opacity duration-200 lg:block",
                       iframeLoaded ? "opacity-100" : "opacity-0",
                     )}
                   />
@@ -267,40 +270,10 @@ export function PdfResumeViewer() {
 
         <div
           className={cn(
-            "mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-line bg-surface p-3 text-[13px] text-muted sm:hidden",
-            isFullscreen && "hidden",
-          )}
-        >
-          <p className="min-w-0 leading-5">当前为高清自适应预览；如需复制文字或打印，可打开原版 PDF。</p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <a
-              href={RESUME_PDF_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onPointerEnter={warmResumePdf}
-              onTouchStart={warmResumePdf}
-              className="font-semibold text-accent"
-            >
-              新窗口打开原版 PDF
-            </a>
-            <a
-              href={RESUME_PDF_URL}
-              download={RESUME_DOWNLOAD_FILENAME}
-              onPointerEnter={warmResumePdf}
-              onTouchStart={warmResumePdf}
-              className="font-semibold text-ink"
-            >
-              下载原版 PDF
-            </a>
-          </div>
-        </div>
-
-        <div
-          className={cn(
             "glass-nav-pill no-scrollbar mx-auto flex w-fit min-w-0 max-w-full shrink-0 items-center gap-1 self-center overflow-x-auto rounded-full px-2.5 py-1.5 select-none",
             isFullscreen
               ? "sticky bottom-5 z-30 mt-6"
-              : "mt-5 sm:sticky sm:bottom-5 sm:z-30 sm:mt-6",
+              : "mt-4 sm:sticky sm:bottom-5 sm:z-30 sm:mt-6",
           )}
         >
           <DockButton
@@ -380,10 +353,41 @@ export function PdfResumeViewer() {
           </DockButton>
         </div>
 
+        <div
+          className={cn(
+            "mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-line bg-surface p-3 text-[13px] text-muted",
+            canEmbedPdf === null ? "lg:hidden" : canEmbedPdf ? "hidden" : "",
+            isFullscreen && "hidden",
+          )}
+        >
+          <p className="min-w-0 leading-5">当前为高清自适应预览；如需复制文字或打印，可打开原版 PDF。</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a
+              href={RESUME_PDF_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onPointerEnter={warmResumePdf}
+              onTouchStart={warmResumePdf}
+              className="font-semibold text-accent"
+            >
+              新窗口打开原版 PDF
+            </a>
+            <a
+              href={RESUME_PDF_URL}
+              download={RESUME_DOWNLOAD_FILENAME}
+              onPointerEnter={warmResumePdf}
+              onTouchStart={warmResumePdf}
+              className="font-semibold text-ink"
+            >
+              下载原版 PDF
+            </a>
+          </div>
+        </div>
+
         <p
           className={cn(
-            "mt-3 hidden shrink-0 text-center text-[12px] text-ink-muted-48 sm:block",
-            isFullscreen && "sm:hidden",
+            "mt-3 hidden shrink-0 text-center text-[12px] text-ink-muted-48 lg:block",
+            isFullscreen && "lg:hidden",
           )}
         >
           快捷键：+ / - 缩放 · 0 重置 · F 沉浸全屏 · Esc 退出

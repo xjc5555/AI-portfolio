@@ -21,16 +21,29 @@ export function warmResumePdf(): void {
 }
 
 /**
- * Prefetches the resume PDF only on desktop viewports (`>= 640px`), where the
- * `/cv` viewer renders an inline PDF iframe. Mobile visitors see the optimized
- * preview image first and fetch the PDF only when explicitly requested.
+ * Returns true only on non-coarse desktop/laptop viewports whose browser
+ * supports inline PDF rendering, avoiding dark opaque iframe overlays on
+ * mobile and touch tablets.
  */
-export function warmResumeForDevice(): void {
+export function supportsPdfEmbed(): boolean {
   if (typeof window === "undefined") {
-    return;
+    return false;
   }
 
-  if (window.matchMedia("(min-width: 640px)").matches) {
+  return (
+    window.matchMedia("(min-width: 1024px)").matches &&
+    !window.matchMedia("(pointer: coarse)").matches &&
+    (typeof navigator === "undefined" || navigator.pdfViewerEnabled !== false)
+  );
+}
+
+/**
+ * Prefetches the resume PDF only on viewports where `/cv` renders an inline
+ * PDF iframe. Touch devices see the optimized preview image first and fetch the
+ * PDF only when explicitly requested.
+ */
+export function warmResumeForDevice(): void {
+  if (supportsPdfEmbed()) {
     warmResumePdf();
   }
 }
