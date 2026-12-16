@@ -5,8 +5,8 @@ const transparentLogo = "overflow-visible rounded-none border-0 bg-transparent d
 
 export function ExperienceHeader({ item }: { item: ExperienceItem }) {
   return (
-    <header className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+    <header className="flex flex-col gap-2.5 [container-type:inline-size] sm:flex-row sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-3 sm:gap-y-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:contents">
         <LogoMark
           src={item.logo}
           alt={item.company}
@@ -31,13 +31,15 @@ export function ExperienceHeader({ item }: { item: ExperienceItem }) {
           ) : null}
           <span className="text-[13px] font-normal tracking-[-0.01em] text-muted">{item.department}</span>
         </span>
-        <h3 className="text-[20px] font-semibold leading-[1.24] tracking-[-0.015em] text-ink sm:text-[22px]">
+      </div>
+      <div className="flex min-w-0 items-center justify-between gap-2 sm:contents">
+        <h3 className="whitespace-nowrap text-[clamp(15px,5.6cqi,20px)] font-semibold leading-[1.24] tracking-[-0.015em] text-ink sm:text-[22px]">
           {item.role}
         </h3>
+        <span className="inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full border border-black/[0.1] bg-canvas px-2.5 py-1 text-[clamp(11px,4cqi,13.5px)] font-semibold leading-5 tracking-[-0.01em] text-ink tabular-nums shadow-[0_1px_2.5px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] sm:ml-auto sm:px-4 sm:py-1.5 sm:text-[15px] dark:border-white/[0.13] dark:bg-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+          {item.period}
+        </span>
       </div>
-      <span className="inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full border border-black/[0.1] bg-canvas px-3.5 py-1 text-[13.5px] font-semibold leading-5 tracking-[-0.01em] text-ink tabular-nums shadow-[0_1px_2.5px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] sm:ml-auto sm:px-4 sm:py-1.5 sm:text-[15px] dark:border-white/[0.13] dark:bg-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-        {item.period}
-      </span>
     </header>
   );
 }
