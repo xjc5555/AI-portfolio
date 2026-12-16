@@ -701,7 +701,7 @@ body {
   }
 
   body summary { padding: 10px 14px; }
-  body button[aria-pressed] { padding: 8px 10px; }
+  body button[aria-pressed]:not(.workbench-plain-btn) { padding: 8px 10px; }
   body .case-preview > span { --tint: var(--bg-glass); }
 
   [data-experience] button span:has(> img[src^="/images/logos/"]) {

@@ -34,7 +34,7 @@ const COPY_RESET_MS = 1600;
 type ContactField = "phone" | "email";
 
 const dockIconClass =
-  "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-black/5 active:scale-95 disabled:pointer-events-none disabled:opacity-35 dark:hover:bg-white/10";
+  "nav-dock-btn inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-black/5 active:scale-95 disabled:pointer-events-none disabled:opacity-35 sm:size-8 dark:hover:bg-white/10";
 
 function adjacentZoom(current: number, direction: -1 | 1) {
   const index = ZOOM_STEPS.findIndex((step) => step === current);
@@ -186,7 +186,7 @@ export function PdfResumeViewer() {
       <div
         className={
           isFullscreen
-            ? "fixed inset-0 z-[60] flex min-w-0 flex-col bg-black/75 p-4 backdrop-blur-md sm:p-6"
+            ? "fixed inset-0 z-[80] flex min-w-0 flex-col bg-black/75 p-4 backdrop-blur-md sm:p-6"
             : "flex min-w-0 flex-col"
         }
         onClick={isFullscreen ? exitIfBackdrop : undefined}
@@ -200,7 +200,7 @@ export function PdfResumeViewer() {
             onClick={() => setIsFullscreen(false)}
             className="inline-flex cursor-pointer items-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[13px] text-white backdrop-blur-md transition-colors hover:bg-white/20"
           >
-            Esc · 退出全屏
+            <span className="hidden sm:inline">Esc · </span>退出全屏
           </button>
         </div>
 
@@ -270,7 +270,7 @@ export function PdfResumeViewer() {
 
         <div
           className={cn(
-            "glass-nav-pill no-scrollbar mx-auto flex w-fit min-w-0 max-w-full shrink-0 items-center gap-1 self-center overflow-x-auto rounded-full px-2.5 py-1.5 select-none",
+            "glass-nav-pill no-scrollbar mx-auto flex w-fit min-w-0 max-w-full shrink-0 items-center gap-0.5 self-center overflow-x-auto rounded-full px-1.5 py-1.5 select-none sm:gap-1 sm:px-2.5",
             isFullscreen
               ? "sticky bottom-5 z-30 mt-6"
               : "mt-4 sm:sticky sm:bottom-5 sm:z-30 sm:mt-6",
@@ -289,7 +289,7 @@ export function PdfResumeViewer() {
             onClick={() => setZoom(DEFAULT_ZOOM)}
             aria-label="重置缩放为 100%"
             title="点击重置为 100% (0)"
-            className="inline-flex h-8 min-w-12 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 font-mono text-[12px] text-ink tabular-nums transition-colors hover:bg-black/5 active:scale-95 dark:hover:bg-white/10"
+            className="nav-dock-btn inline-flex h-7 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-full px-1.5 font-mono text-[12px] text-ink tabular-nums transition-colors hover:bg-black/5 active:scale-95 sm:h-8 sm:min-w-12 sm:px-2 dark:hover:bg-white/10"
           >
             {zoom}%
           </button>
@@ -398,7 +398,7 @@ export function PdfResumeViewer() {
 }
 
 function DockDivider() {
-  return <span className="mx-1 h-4 w-px shrink-0 bg-line" aria-hidden="true" />;
+  return <span className="mx-0.5 h-4 w-px shrink-0 bg-line sm:mx-1" aria-hidden="true" />;
 }
 
 function DockButton({

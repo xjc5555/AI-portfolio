@@ -92,7 +92,7 @@ export function TopicWorkbench({
                 aria-controls={`workbench-panel-${step.id}`}
                 tabIndex={active ? 0 : -1}
                 className={cn(
-                  "workbench-plain-btn cursor-pointer rounded-[9px] px-2 py-2 text-center text-[12px] leading-snug transition-colors sm:text-[13px]",
+                  "workbench-plain-btn cursor-pointer whitespace-nowrap rounded-[9px] px-2 py-2 text-center text-[12px] leading-snug transition-colors sm:text-[13px]",
                   active
                     ? "border border-line bg-canvas font-semibold text-ink shadow-xs dark:bg-surface"
                     : "border border-transparent font-normal text-muted hover:text-ink",

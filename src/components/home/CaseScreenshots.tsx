@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Expand, X } from "lucide-react";
+import { Expand, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useRef, useState } from "react";
 
 type Shot = { src: string; caption: string; width: number; height: number };
@@ -18,7 +18,9 @@ const evaluationSteps = [
 
 export function CaseScreenshot({ shot, fixedFrame = false }: { shot: Shot; fixedFrame?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [zoomed, setZoomed] = useState(false);
   const { src } = shot;
+  const isWide = shot.width / shot.height > 1.6;
   return (
     <figure className="mt-3 max-w-2xl">
       <button
@@ -41,17 +43,54 @@ export function CaseScreenshot({ shot, fixedFrame = false }: { shot: Shot; fixed
       <dialog
         ref={dialog}
         aria-label={shot.caption}
+        onClose={() => setZoomed(false)}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close();
         }}
-        className="fixed inset-0 m-auto max-h-[90dvh] w-max max-w-[94vw] overflow-auto overscroll-contain rounded-xl border border-line bg-canvas text-ink backdrop:bg-black/70"
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[min(94vw,1120px)] flex-col overflow-hidden rounded-xl border border-line bg-canvas p-0 text-ink backdrop:bg-black/70 open:flex"
       >
-        <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-line bg-canvas px-4 py-2">
-          <span className="text-sm">{shot.caption}</span>
-          <button type="button" aria-label="关闭大图" className="shrink-0 cursor-pointer p-2" onClick={() => dialog.current?.close()}><X size={18} /></button>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line bg-canvas px-3.5 py-2.5 sm:px-4">
+          <span className="min-w-0 truncate text-xs font-medium text-ink sm:text-sm">{shot.caption}</span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              aria-pressed={zoomed}
+              aria-label={zoomed ? "适应屏幕" : "放大细节"}
+              className="workbench-plain-btn inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-parchment px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-line-hover"
+              onClick={() => setZoomed((prev) => !prev)}
+            >
+              {zoomed ? <ZoomOut size={14} /> : <ZoomIn size={14} />}
+              <span>{zoomed ? "适应" : "放大"}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="关闭大图"
+              className="workbench-plain-btn inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-parchment hover:text-ink"
+              onClick={() => dialog.current?.close()}
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <Image src={src} alt={shot.caption} width={shot.width} height={shot.height} unoptimized className="h-auto max-w-none" />
+        <div className="min-h-0 flex-1 overflow-auto overscroll-contain bg-white p-2 sm:p-4">
+          <Image
+            src={src}
+            alt={shot.caption}
+            width={shot.width}
+            height={shot.height}
+            unoptimized
+            onClick={() => setZoomed((prev) => !prev)}
+            className={
+              zoomed
+                ? isWide
+                  ? "h-[min(58dvh,520px)] w-auto max-w-none cursor-zoom-out"
+                  : "h-auto w-[max(150%,680px)] max-w-none cursor-zoom-out"
+                : "mx-auto h-auto max-h-[calc(90dvh-7.5rem)] w-auto max-w-full cursor-zoom-in object-contain"
+            }
+          />
+        </div>
+        <div className="shrink-0 border-t border-line bg-parchment px-3.5 py-1.5 text-center text-[11px] text-muted sm:px-4">
+          {zoomed ? "可左右/上下拖动查看细节，点击图片或「适应」还原" : "点击图片或右上角「放大」可查看局部细节"}
         </div>
       </dialog>
     </figure>
@@ -65,7 +104,7 @@ export function EvaluationScreenshots() {
       <div role="group" aria-label="一期测评截图" className="grid grid-cols-3 gap-1 sm:gap-2">
         {evaluationSteps.map((shot, index) => (
           <button key={shot.src} type="button" aria-pressed={active === index} onClick={() => setActive(index)}
-            className="cursor-pointer rounded-md px-1 py-2 text-xs sm:text-sm text-muted aria-pressed:bg-accent/10 aria-pressed:font-semibold aria-pressed:text-accent">
+            className="cursor-pointer whitespace-nowrap rounded-md px-1 py-2 text-xs sm:text-sm text-muted aria-pressed:bg-accent/10 aria-pressed:font-semibold aria-pressed:text-accent">
             {shot.step}
           </button>
         ))}

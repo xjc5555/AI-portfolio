@@ -43,9 +43,9 @@ export function DataPipelinePanel({ topic, pick, onPick, reduce }: PanelProps<Da
                       active={active}
                       onKeyDown={keyDown(index)}
                       onClick={() => onPick(entry.id)}
-                      className={cn("px-3 py-2.5", index < activeIndex && "border-accent/30")}
+                      className={cn("px-2.5 py-2.5 sm:px-3", index < activeIndex && "border-accent/30")}
                     >
-                      <span className={cn("block text-[14px] leading-5 tracking-[-0.014em] text-ink", active ? "font-semibold" : "font-normal")}>
+                      <span className={cn("block whitespace-nowrap text-[clamp(12px,3.3vw,14px)] leading-5 tracking-[-0.014em] text-ink sm:text-[14px]", active ? "font-semibold" : "font-normal")}>
                         {entry.label}
                       </span>
                     </ChoiceButton>
@@ -69,13 +69,18 @@ export function DataPipelinePanel({ topic, pick, onPick, reduce }: PanelProps<Da
           title: "规模与回流",
           content: (
             <div>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 {topic.stats.map((stat) => (
-                  <div key={stat.label} className="rounded-[12px] border border-line px-3 py-3">
-                    <p className="font-mono text-[18px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums sm:text-[20px]">
+                  <div
+                    key={stat.label}
+                    className="min-w-0 rounded-[12px] border border-line px-2 py-2.5 [container-type:inline-size] sm:px-3 sm:py-3"
+                  >
+                    <p className="whitespace-nowrap font-mono text-[clamp(12.5px,19cqi,18px)] font-semibold leading-tight tracking-[-0.03em] text-ink tabular-nums sm:text-[20px]">
                       {stat.value}
                     </p>
-                    <p className="mt-1.5 text-[12px] font-normal leading-4 text-muted">{stat.label}</p>
+                    <p className="mt-1.5 whitespace-nowrap text-[clamp(10.5px,12.5cqi,12px)] font-normal leading-4 text-muted sm:text-[12px]">
+                      {stat.label}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -160,11 +165,11 @@ export function ComparePanel({ topic, pick, onPick, reduce }: PanelProps<Compare
                       onKeyDown={keyDown(index)}
                       onClick={() => onPick(option.id)}
                       className={cn(
-                        "rounded-[12px] px-3 py-2",
+                        "rounded-[12px] px-2.5 py-2 sm:px-3",
                         active ? "border-line bg-canvas dark:bg-surface" : "border-transparent hover:border-transparent",
                       )}
                     >
-                      <span className={cn("block text-[14px] leading-5 tracking-[-0.014em] text-ink", active ? "font-semibold" : "font-normal")}>
+                      <span className={cn("block whitespace-nowrap text-[clamp(12px,3.4vw,14px)] leading-5 tracking-[-0.014em] text-ink sm:text-[14px]", active ? "font-semibold" : "font-normal")}>
                         {option.label}
                       </span>
                       <span className={cn("block text-[12px] font-normal leading-4", option.chosen ? "text-accent" : "text-muted")}>

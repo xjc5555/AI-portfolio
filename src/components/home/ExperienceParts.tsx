@@ -49,14 +49,30 @@ export function ProblemCallout({ text }: { text: string }) {
 
 export function FlowSteps({ steps, label }: { steps: string[]; label: string }) {
   return (
-    <ol className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-2" aria-label={label}>
+    <ol
+      className="mt-3 flex flex-col sm:mt-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5 sm:gap-y-2"
+      aria-label={label}
+    >
       {steps.map((step, index) => (
-        <li key={step} className="flex items-center gap-1.5">
+        <li
+          key={step}
+          className="relative flex items-start gap-2.5 pb-2 last:pb-0 sm:items-center sm:gap-1.5 sm:pb-0"
+        >
+          {index < steps.length - 1 ? (
+            <span
+              className="pointer-events-none absolute top-[14px] bottom-[-14px] left-[3.5px] w-px bg-line sm:hidden"
+              aria-hidden="true"
+            />
+          ) : null}
+          <span
+            className="relative z-10 mt-[10px] size-2 shrink-0 rounded-full border border-accent/60 bg-canvas sm:hidden"
+            aria-hidden="true"
+          />
           <span className="rounded-full border border-line bg-canvas px-3 py-1 text-[13px] font-normal leading-5 text-ink">
             {step}
           </span>
           {index < steps.length - 1 ? (
-            <span className="font-mono text-[12px] text-ink-muted-48" aria-hidden="true">
+            <span className="hidden font-mono text-[12px] text-ink-muted-48 sm:inline" aria-hidden="true">
               →
             </span>
           ) : null}

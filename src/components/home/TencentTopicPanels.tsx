@@ -67,10 +67,12 @@ export function MigrationPanel({ topic, pick, onPick, reduce }: PanelProps<Migra
               </div>
               {selected ? (
                 <FadeSwap swapKey={selected.id} reduce={reduce} className="mt-3 rounded-[14px] border border-line bg-parchment p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <RouteEnd logo={selected.logo} name={selected.name} />
-                    <ArrowRight className="size-4 shrink-0 text-accent" aria-hidden="true" />
-                    <RouteEnd logo={selected.targetLogo} name={selected.targetName} />
+                  <div className="[container-type:inline-size]">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:flex-nowrap sm:items-center sm:gap-3">
+                      <RouteEnd logo={selected.logo} name={selected.name} />
+                      <ArrowRight className="size-4 shrink-0 text-accent" aria-hidden="true" />
+                      <RouteEnd logo={selected.targetLogo} name={selected.targetName} />
+                    </div>
                   </div>
                   <p className="mt-4 text-[15px] leading-relaxed text-ink">{selected.description}</p>
                   {selected.id === "codex" && <CaseScreenshot shot={migrationResult} />}
@@ -84,7 +86,7 @@ export function MigrationPanel({ topic, pick, onPick, reduce }: PanelProps<Migra
           title: "迁移边界",
           content: (
             <div>
-              <div role="radiogroup" aria-label="迁移边界" className="flex flex-wrap gap-2">
+              <div role="radiogroup" aria-label="迁移边界" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 {topic.boundaries.map((entry, index) => {
                   const active = entry.label === boundary?.label;
                   return (
@@ -93,7 +95,7 @@ export function MigrationPanel({ topic, pick, onPick, reduce }: PanelProps<Migra
                       active={active}
                       onKeyDown={boundaryKeyDown(index)}
                       onClick={() => setBoundaryLabel(entry.label)}
-                      className="rounded-full px-3 py-1.5"
+                      className="rounded-full px-3 py-1.5 text-center sm:text-left"
                     >
                       <span
                         className={cn(
@@ -161,10 +163,12 @@ export function MigrationPanel({ topic, pick, onPick, reduce }: PanelProps<Migra
 
 function RouteEnd({ logo, name }: { logo: string; name: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      <LogoMark src={logo} alt="" width={40} height={40} className="size-11 p-1.5" imageClassName="size-full" />
-      <div className="min-w-0">
-        <p className="text-[14px] font-semibold leading-5 tracking-[-0.01em] text-ink">{name}</p>
+    <div className="flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-left">
+      <LogoMark src={logo} alt="" width={40} height={40} className="size-9 p-1 sm:size-11 sm:p-1.5" imageClassName="size-full" />
+      <div className="min-w-0 max-w-full">
+        <p className="whitespace-nowrap text-[clamp(11px,4.2cqi,13.5px)] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[14px] sm:leading-5">
+          {name}
+        </p>
       </div>
     </div>
   );

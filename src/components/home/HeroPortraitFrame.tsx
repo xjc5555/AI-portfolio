@@ -214,7 +214,9 @@ export function HeroPortraitFrame({ name, realSrc, comicSrc }: HeroPortraitFrame
                     aria-hidden="true"
                     className={cn(
                       "pointer-events-none absolute top-2.5 right-2.5 z-20 flex size-7 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-[opacity,transform] duration-200",
-                      hovered === key ? "scale-100 opacity-100" : "scale-90 opacity-0",
+                      hovered === key
+                        ? "scale-100 opacity-100"
+                        : "scale-90 opacity-0 [@media(hover:none),(pointer:coarse)]:scale-100 [@media(hover:none),(pointer:coarse)]:opacity-85",
                     )}
                   >
                     <Layers className="size-3.5" aria-hidden="true" />

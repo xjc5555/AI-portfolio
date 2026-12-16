@@ -135,18 +135,18 @@ export function ExtensionModal({
                 </div>
               </FadeSwap>
             </div>
-            <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3.5">
-              <div className="flex items-center gap-2">
+            <footer className="flex shrink-0 flex-col gap-2.5 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3.5">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2">
                 <button
                   type="button"
-                  className="cursor-pointer rounded-full px-3.5 py-2 text-[13.5px] font-normal text-ink transition-colors hover:text-accent"
+                  className="cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-center text-[13.5px] font-normal text-ink transition-colors hover:text-accent"
                   onClick={() => shift(-1)}
                 >
                   ← 上一篇
                 </button>
                 <button
                   type="button"
-                  className="cursor-pointer rounded-full px-3.5 py-2 text-[13.5px] font-normal text-ink transition-colors hover:text-accent"
+                  className="cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-center text-[13.5px] font-normal text-ink transition-colors hover:text-accent"
                   onClick={() => shift(1)}
                 >
                   下一篇 →
@@ -154,7 +154,7 @@ export function ExtensionModal({
               </div>
               <button
                 type="button"
-                className="cursor-pointer rounded-full bg-accent px-4 py-1.5 text-[14px] font-semibold text-white"
+                className="w-full cursor-pointer rounded-full bg-accent px-4 py-2 text-center text-[14px] font-semibold text-white sm:w-auto sm:py-1.5"
                 onClick={askAboutThis}
               >
                 就这个话题问 AI 分身 →
