@@ -5,8 +5,8 @@ const transparentLogo = "overflow-visible rounded-none border-0 bg-transparent d
 
 export function ExperienceHeader({ item }: { item: ExperienceItem }) {
   return (
-    <header className="flex flex-col gap-2.5 [container-type:inline-size] sm:flex-row sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-3 sm:gap-y-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:contents">
+    <header className="flex flex-col gap-2 [container-type:inline-size] sm:flex-row sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-3 sm:gap-y-2">
+      <div className="flex min-w-0 flex-col items-start gap-1.5 sm:contents">
         <LogoMark
           src={item.logo}
           alt={item.company}
@@ -18,7 +18,7 @@ export function ExperienceHeader({ item }: { item: ExperienceItem }) {
           }`}
         />
         <span className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
-        <span className="inline-flex items-center gap-2">
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
           {item.subLogo ? (
             <LogoMark
               src={item.subLogo}
@@ -28,8 +28,19 @@ export function ExperienceHeader({ item }: { item: ExperienceItem }) {
               className={`h-7 ${transparentLogo}`}
               imageClassName="h-auto w-20 sm:w-24 dark:brightness-0 dark:invert"
             />
+          ) : item.subBrand ? (
+            <span className="whitespace-nowrap text-[16px] font-semibold leading-7 tracking-[-0.015em] text-ink-muted-80 sm:text-[18px]">
+              {item.subBrand}
+            </span>
           ) : null}
-          <span className="text-[13px] font-normal tracking-[-0.01em] text-muted">{item.department}</span>
+          {!item.subLogo && item.subBrand && item.department ? (
+            <span className="h-3.5 w-px bg-line" aria-hidden="true" />
+          ) : null}
+          {item.department ? (
+            <span className="whitespace-nowrap text-[13px] font-normal tracking-[-0.01em] text-muted">
+              {item.department}
+            </span>
+          ) : null}
         </span>
       </div>
       <div className="flex min-w-0 items-center justify-between gap-2 sm:contents">

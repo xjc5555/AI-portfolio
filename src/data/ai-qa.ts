@@ -22,7 +22,8 @@ function topicOf<K extends ExperienceTopic["kind"]>(item: ExperienceItem | undef
 
 function roleLine(item: ExperienceItem | undefined) {
   if (!item) return "";
-  return `${item.company} ${item.department} · ${item.role}（${item.period}）`;
+  const org = [item.company, item.subBrand, item.department].filter(Boolean).join(" ");
+  return `${org} · ${item.role}（${item.period}）`;
 }
 
 function lines(...parts: string[]) {

@@ -174,6 +174,7 @@ export type ExperienceItem = {
   period: string;
   logo: string;
   subLogo?: string;
+  subBrand?: string;
   summary: string;
   metrics: ExperienceMetric[];
   topics: ExperienceTopic[];
@@ -443,7 +444,8 @@ export const experiences: ExperienceItem[] = [
     isPlaceholder: false,
     slotLabel: "02 · 美团 AI 产品",
     company: "美团",
-    department: "内容安全策略",
+    subBrand: "核心本地商业",
+    department: "内容安全与策略",
     role: "AI 产品经理实习生",
     period: "2026.03 – 2026.07",
     logo: "/images/logos/meituan.png",
@@ -678,7 +680,8 @@ export const experiences: ExperienceItem[] = [
     isPlaceholder: false,
     slotLabel: "03 · 美的算法工程",
     company: "美的集团",
-    department: "AI 研究院",
+    subBrand: "AI 研究院",
+    department: "",
     role: "算法工程师实习生",
     period: "2025.06 – 2025.12",
     logo: "/images/logos/midea.png",
