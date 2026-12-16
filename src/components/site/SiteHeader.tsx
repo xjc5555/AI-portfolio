@@ -10,6 +10,7 @@ import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { useSiteUi } from "@/components/site/UiProvider";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/utils";
+import { warmResumeForDevice } from "@/lib/warm-resume";
 
 const SPY_SECTIONS = [
   { id: "overview", href: "/#overview" },
@@ -257,9 +258,14 @@ export function SiteHeader() {
                   linkRefs.current[item.href] = node;
                 }}
                 href={item.href}
+                prefetch={item.href === "/cv" ? true : undefined}
                 aria-current={active ? "page" : undefined}
                 onPointerEnter={(event) => {
                   if (event.pointerType === "mouse") setHovered(item.href);
+                  if (item.href === "/cv") warmResumeForDevice();
+                }}
+                onTouchStart={() => {
+                  if (item.href === "/cv") warmResumeForDevice();
                 }}
                 onClick={(event) => {
                   setHovered(null);

@@ -4,6 +4,7 @@ import { ArrowLeft, Download, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
+import { warmResumePdf } from "@/lib/warm-resume";
 
 type CvToolbarProps = {
   pdfUrl: string;
@@ -38,6 +39,8 @@ export function CvToolbar({ pdfUrl, downloadFilename, onOpenAi, onDownload }: Cv
           href={pdfUrl}
           download={downloadFilename}
           onClick={onDownload}
+          onPointerEnter={warmResumePdf}
+          onTouchStart={warmResumePdf}
           className={cn(buttonVariants({ variant: "accent", size: "sm" }))}
         >
           <Download className="size-4" />

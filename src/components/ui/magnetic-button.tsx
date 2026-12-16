@@ -163,6 +163,9 @@ type MagneticLinkProps = ButtonVariantProps & {
   children: ReactNode;
   className?: string;
   ripple?: RippleTone;
+  prefetch?: boolean;
+  onPointerEnter?: () => void;
+  onTouchStart?: () => void;
 };
 
 export function MagneticLink({
@@ -172,6 +175,9 @@ export function MagneticLink({
   variant = "secondary",
   size = "md",
   ripple = "blue",
+  prefetch,
+  onPointerEnter,
+  onTouchStart,
 }: MagneticLinkProps) {
   const ref = useRef<HTMLAnchorElement>(null);
   const rippleState = useRipple(ripple);
@@ -180,9 +186,12 @@ export function MagneticLink({
   return (
     <Link
       href={href}
+      prefetch={prefetch}
       ref={ref}
       className={cn(buttonVariants({ variant, size }), "relative overflow-hidden", className)}
       onPointerDown={rippleState.onPointerDown}
+      onPointerEnter={onPointerEnter}
+      onTouchStart={onTouchStart}
     >
       {rippleState.rippleNodes}
       <span className="relative z-10 inline-flex items-center justify-center gap-2">{children}</span>

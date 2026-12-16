@@ -19,9 +19,10 @@ import { CvToolbar } from "@/components/cv/CvToolbar";
 import { useSiteUi } from "@/components/site/UiProvider";
 import { copyText } from "@/components/ui/copy-button";
 import { cn } from "@/lib/utils";
+import { RESUME_PDF_URL, warmResumePdf } from "@/lib/warm-resume";
+import resumePreview from "../../../public/resume/xujiacong-ai-pm-resume-preview.jpg";
 
-export const RESUME_PDF_URL = "/resume/xujiacong-ai-pm-resume.pdf";
-export const RESUME_PREVIEW_URL = "/resume/xujiacong-ai-pm-resume-preview.jpg";
+export { RESUME_PDF_URL };
 export const RESUME_DOWNLOAD_FILENAME = "徐佳聪-AI产品-简历.pdf";
 export const ZOOM_STEPS = [75, 90, 100, 115, 130, 150] as const;
 
@@ -29,7 +30,6 @@ const DEFAULT_ZOOM = 100;
 const PHONE_NUMBER = "15561585533";
 const EMAIL_ADDRESS = "xujiacong0617@163.com";
 const COPY_RESET_MS = 1600;
-const LOAD_FALLBACK_MS = 1500;
 
 type ContactField = "phone" | "email";
 
@@ -61,7 +61,7 @@ export function PdfResumeViewer() {
 
   const [zoom, setZoom] = useState<number>(DEFAULT_ZOOM);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
   const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
   const [copiedField, setCopiedField] = useState<ContactField | null>(null);
 
@@ -124,11 +124,6 @@ export function PdfResumeViewer() {
       document.body.style.overflow = previousOverflow;
     };
   }, [isFullscreen]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setIsLoaded(true), LOAD_FALLBACK_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -242,44 +237,29 @@ export function PdfResumeViewer() {
                     ? "w-[calc(min(960px,100cqi)*var(--pdf-zoom,1))]"
                     : "w-[calc(min(860px,100cqi)*var(--pdf-zoom,1))]",
                 )}
-                aria-busy={!isLoaded}
+                aria-busy={isDesktop ? !iframeLoaded : false}
               >
                 <Image
-                  src={RESUME_PREVIEW_URL}
+                  src={resumePreview}
                   alt="徐佳聪 AI 产品经理在线简历"
                   fill
-                  unoptimized
-                  loading="eager"
-                  sizes="100vw"
-                  onLoad={() => setIsLoaded(true)}
-                  className="block bg-white object-contain select-none sm:hidden"
+                  placeholder="blur"
+                  preload
+                  sizes="(max-width: 640px) 100vw, 860px"
+                  className="block bg-white object-contain select-none"
                 />
                 {isDesktop ? (
                   <iframe
                     ref={iframeRef}
                     title="徐佳聪 AI 产品经理在线简历 PDF"
                     src={`${RESUME_PDF_URL}#toolbar=0&navpanes=0&view=FitH`}
-                    onLoad={() => setIsLoaded(true)}
-                    className="hidden h-full w-full border-0 bg-white sm:block"
+                    onLoad={() => setIframeLoaded(true)}
+                    className={cn(
+                      "relative z-10 hidden h-full w-full border-0 bg-white transition-opacity duration-200 sm:block",
+                      iframeLoaded ? "opacity-100" : "opacity-0",
+                    )}
                   />
                 ) : null}
-                <div
-                  className={cn(
-                    "pointer-events-none absolute inset-0 z-10 bg-white transition-opacity duration-300",
-                    isLoaded ? "opacity-0" : "opacity-100",
-                  )}
-                  aria-hidden="true"
-                >
-                  <div className="flex h-full flex-col gap-3 p-8 sm:p-12">
-                    <div className="h-8 w-2/5 animate-pulse rounded-md bg-[#f0f0f2]" />
-                    <div className="h-3 w-1/2 animate-pulse rounded-md bg-[#f5f5f7]" />
-                    <div className="mt-5 h-3 w-full animate-pulse rounded-md bg-[#f5f5f7]" />
-                    <div className="h-3 w-11/12 animate-pulse rounded-md bg-[#f5f5f7]" />
-                    <div className="h-3 w-4/5 animate-pulse rounded-md bg-[#f5f5f7]" />
-                    <div className="mt-4 h-24 w-full animate-pulse rounded-xl bg-[#f5f5f7]" />
-                  </div>
-                </div>
-                {!isLoaded ? <span className="sr-only">正在加载简历 PDF</span> : null}
               </motion.div>
             </div>
           </div>
@@ -297,6 +277,8 @@ export function PdfResumeViewer() {
               href={RESUME_PDF_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onPointerEnter={warmResumePdf}
+              onTouchStart={warmResumePdf}
               className="font-semibold text-accent"
             >
               新窗口打开原版 PDF
@@ -304,6 +286,8 @@ export function PdfResumeViewer() {
             <a
               href={RESUME_PDF_URL}
               download={RESUME_DOWNLOAD_FILENAME}
+              onPointerEnter={warmResumePdf}
+              onTouchStart={warmResumePdf}
               className="font-semibold text-ink"
             >
               下载原版 PDF
@@ -361,6 +345,8 @@ export function PdfResumeViewer() {
             href={RESUME_PDF_URL}
             target="_blank"
             rel="noopener noreferrer"
+            onPointerEnter={warmResumePdf}
+            onTouchStart={warmResumePdf}
             aria-label="新窗口打开原版 PDF"
             title="新窗口打开原版 PDF"
             className={dockIconClass}

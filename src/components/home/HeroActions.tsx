@@ -3,6 +3,7 @@
 import { FileText, Mail, MessageSquare } from "lucide-react";
 import { useEffect } from "react";
 import { useHeroAmbient } from "@/components/home/HeroStage";
+import { warmResumeForDevice } from "@/lib/warm-resume";
 import { useSiteUi } from "@/components/site/UiProvider";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -34,7 +35,14 @@ export function HeroActions({ email, wechat }: { email: string; wechat: string }
         >
           体验 AI 简历分身
         </Button>
-        <MagneticLink href="/cv" variant="secondary" ripple="blue">
+        <MagneticLink
+          href="/cv"
+          variant="secondary"
+          ripple="blue"
+          prefetch={true}
+          onPointerEnter={warmResumeForDevice}
+          onTouchStart={warmResumeForDevice}
+        >
           <FileText className="size-4" />
           查看在线简历
         </MagneticLink>
