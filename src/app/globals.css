@@ -244,10 +244,6 @@ body {
     mask-composite: exclude;
   }
 
-  .bento-card:hover .bento-beam {
-    opacity: 1;
-  }
-
   .bento-beam-spin {
     position: absolute;
     top: 50%;
@@ -263,7 +259,22 @@ body {
       #38bdf8 360deg
     );
     transform: translate(-50%, -50%) rotate(0deg);
-    animation: bento-beam-rotate 4s linear infinite;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bento-card:hover .bento-beam {
+      opacity: 1;
+    }
+
+    .bento-card:hover .bento-beam-spin {
+      animation: bento-beam-rotate 4s linear infinite;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .bento-beam {
+      display: none;
+    }
   }
 
   .band-to-parchment {
@@ -701,6 +712,18 @@ body {
   body [data-experience] button.topic-trigger {
     container-type: inline-size;
     border-radius: 21px;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    body [data-experience] :is(button:not(.case-preview), summary) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      --glass-tint: rgb(255 255 255 / 72%);
+    }
+
+    .dark body [data-experience] :is(button:not(.case-preview), summary) {
+      --glass-tint: rgb(255 255 255 / 8%);
+    }
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

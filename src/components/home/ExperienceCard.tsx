@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExperienceHeader } from "@/components/home/ExperienceHeader";
 import { ExperienceDeepDive, pillSpring } from "@/components/home/ExperienceParts";
 import { LogoMark } from "@/components/home/LogoMark";
@@ -10,17 +10,91 @@ import { OrchestrationPanel, GatePanel } from "@/components/home/MeituanTopicPan
 import { ComparePanel, DataPipelinePanel } from "@/components/home/MideaTopicPanels";
 import { AnknowPanel, MigraqPanel, MigrationPanel } from "@/components/home/TencentTopicPanels";
 import type { ExperienceItem, ExperienceTopic } from "@/data/experience";
+import { cn } from "@/lib/utils";
 
 export function ExperienceCard({ item }: { item: ExperienceItem }) {
   const reduce = useReducedMotion() === true;
   const [topicId, setTopicId] = useState<string | null>(null);
+  const [renderedTopicId, setRenderedTopicId] = useState<string | null>(null);
+  const [openVisual, setOpenVisual] = useState(false);
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [deepOpen, setDeepOpen] = useState(false);
-  const topic = item.topics.find((entry) => entry.id === topicId);
+  const openRafRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const anchorRaf1Ref = useRef<number | null>(null);
+  const anchorRaf2Ref = useRef<number | null>(null);
+  const renderedTopic = item.topics.find((entry) => entry.id === renderedTopicId);
 
-  function toggleTopic(id: string) {
+  const clearPendingTimers = () => {
+    if (openRafRef.current !== null) {
+      window.cancelAnimationFrame(openRafRef.current);
+      openRafRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (anchorRaf1Ref.current !== null) {
+      window.cancelAnimationFrame(anchorRaf1Ref.current);
+      anchorRaf1Ref.current = null;
+    }
+    if (anchorRaf2Ref.current !== null) {
+      window.cancelAnimationFrame(anchorRaf2Ref.current);
+      anchorRaf2Ref.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearPendingTimers();
+    };
+  }, []);
+
+  function toggleTopic(id: string, triggerEl: HTMLButtonElement | null) {
+    clearPendingTimers();
     setDeepOpen(false);
-    setTopicId((current) => current === id ? null : id);
+
+    const nextId = topicId === id ? null : id;
+    if (nextId === null) {
+      setTopicId(null);
+      setOpenVisual(false);
+      if (reduce) {
+        setRenderedTopicId(null);
+      } else {
+        closeTimerRef.current = window.setTimeout(() => {
+          closeTimerRef.current = null;
+          setRenderedTopicId(null);
+        }, 300);
+      }
+      return;
+    }
+
+    const beforeTop = triggerEl?.getBoundingClientRect().top ?? null;
+    const wasOpen = topicId !== null;
+    setTopicId(nextId);
+    setRenderedTopicId(nextId);
+
+    if (wasOpen || reduce) {
+      setOpenVisual(true);
+    } else {
+      setOpenVisual(false);
+      openRafRef.current = window.requestAnimationFrame(() => {
+        openRafRef.current = null;
+        setOpenVisual(true);
+      });
+    }
+
+    anchorRaf1Ref.current = window.requestAnimationFrame(() => {
+      anchorRaf1Ref.current = null;
+      anchorRaf2Ref.current = window.requestAnimationFrame(() => {
+        anchorRaf2Ref.current = null;
+        if (!triggerEl || !triggerEl.isConnected || beforeTop === null) return;
+        const drift = triggerEl.getBoundingClientRect().top - beforeTop;
+        if (Math.abs(drift) > 4) {
+          window.scrollBy({ top: drift, behavior: "instant" });
+        }
+      });
+    });
   }
 
   return (
@@ -40,7 +114,7 @@ export function ExperienceCard({ item }: { item: ExperienceItem }) {
               aria-expanded={expanded}
               aria-controls={`${item.id}-details`}
               className="topic-trigger group relative flex min-h-16 w-full cursor-pointer items-center justify-center px-2 pb-1 md:min-h-24"
-              onClick={() => toggleTopic(entry.id)}
+              onClick={(event) => toggleTopic(entry.id, event.currentTarget)}
             >
               <span className="flex items-center gap-[2.5cqi] whitespace-nowrap text-[clamp(11px,5.6cqi,17px)] font-semibold leading-snug">
                 <LogoMark
@@ -67,46 +141,43 @@ export function ExperienceCard({ item }: { item: ExperienceItem }) {
         })}
       </div>
 
-      <div id={`${item.id}-details`} className="[overflow-anchor:none]">
-        <AnimatePresence initial={false}>
-          {topic && (
-            <motion.div
-              key="details"
+      <div
+        id={`${item.id}-details`}
+        className={cn(
+          "grid [overflow-anchor:none]",
+          !reduce && "transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          openVisual && renderedTopic ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          {renderedTopic && (
+            <div
+              key={renderedTopic.id}
               role="region"
-              aria-labelledby={`${item.id}-trigger-${topic.id}`}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: reduce ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-clip"
+              aria-labelledby={`${item.id}-trigger-${renderedTopic.id}`}
+              className="pt-5"
             >
-              <motion.div
-                key={topic.id}
-                className="pt-5"
-                initial={{ opacity: 0, y: reduce ? 0 : 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduce ? 0 : 0.2 }}
-              >
-                <p className="text-[15px] font-normal leading-[1.5] tracking-[-0.014em] text-ink">{topic.subtitle}</p>
-                <TopicCanvas
-                  topic={topic}
-                  pick={picks[topic.id]}
-                  onPick={(id) => setPicks((current) => ({ ...current, [topic.id]: id }))}
+              <p className="text-[15px] font-normal leading-[1.5] tracking-[-0.014em] text-ink">
+                {renderedTopic.subtitle}
+              </p>
+              <TopicCanvas
+                topic={renderedTopic}
+                pick={picks[renderedTopic.id]}
+                onPick={(id) => setPicks((current) => ({ ...current, [renderedTopic.id]: id }))}
+                reduce={reduce}
+              />
+              {renderedTopic.deepDive && (
+                <ExperienceDeepDive
+                  panelId={`${item.id}-deep-${renderedTopic.id}`}
+                  deepDive={renderedTopic.deepDive}
+                  open={deepOpen}
                   reduce={reduce}
+                  onToggle={() => setDeepOpen((value) => !value)}
                 />
-                {topic.deepDive && (
-                  <ExperienceDeepDive
-                    panelId={`${item.id}-deep-${topic.id}`}
-                    deepDive={topic.deepDive}
-                    open={deepOpen}
-                    reduce={reduce}
-                    onToggle={() => setDeepOpen((value) => !value)}
-                  />
-                )}
-              </motion.div>
-            </motion.div>
+              )}
+            </div>
           )}
-        </AnimatePresence>
+        </div>
       </div>
     </div>
   );
